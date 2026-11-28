@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
+  experimental: {
+    serverComponentsExternalPackages: ["firebase-admin"],
+  },
   // Note: NEXT_PUBLIC_ variables are automatically available to the client.
   // We only need to define variables here that don't start with NEXT_PUBLIC_
   // or if we want to explicitly override them.
