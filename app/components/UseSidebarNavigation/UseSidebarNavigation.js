@@ -10,10 +10,14 @@ import { signOut } from "firebase/auth";
 import { auth } from "@/services/firebase/config";
 import { toast } from "react-toastify";
 import { toastStyle } from "@/utils/toast";
+import { useSelector } from "react-redux";
 
 const UseSidebarNavigation = () => {
   const pathname = usePathname();
   const router = useRouter();
+  const isSidebarCollapsed = useSelector(
+    (state) => state.ui.isSidebarCollapsed
+  );
   const routesResult = useDynamicRoutes(pathname);
   const sidebarNavigation = Array.isArray(routesResult?.[0])
     ? routesResult[0]
@@ -37,7 +41,7 @@ const UseSidebarNavigation = () => {
     <section className="use_navigation_wrapper">
       <div className="header_content">
         <div className="avatar_wrapper">
-          <img src="/assets/images/amazon-icon.svg" alt="Admin Avatar" />
+          <img src="/assets/images/if-sidebar-logo.svg" alt="ItemzFinder Logo" />
         </div>
 
         <div className="user_detail">
@@ -45,7 +49,10 @@ const UseSidebarNavigation = () => {
             <>
               <p className="user_name">{currentUser?.displayName || "Muhammad Naqi"}</p>
               <p className="user_email">{currentUser?.email || "Admin"}</p>
-              <span className="admin_badge">Administrator</span>
+              <span className="admin_badge">
+                <span className="admin_badge_dot" />
+                Administrator
+              </span>
             </>
           ) : (
             <>
@@ -70,7 +77,10 @@ const UseSidebarNavigation = () => {
                   key={i}
                   className={`navigation_links_grid ${isActive ? "active" : ""}`}
                 >
-                  <Link href={item?.route}>
+                  <Link
+                    href={item?.route}
+                    title={isSidebarCollapsed ? item?.name : undefined}
+                  >
                     <span className="nav_icon">{item?.icon}</span>
                     <span className="nav_text">{item?.name}</span>
                   </Link>
@@ -82,7 +92,11 @@ const UseSidebarNavigation = () => {
       </div>
 
       <div className="sidebar_footer">
-        <button className="sidebar_logout_btn" onClick={handleLogout}>
+        <button
+          className="sidebar_logout_btn"
+          onClick={handleLogout}
+          title={isSidebarCollapsed ? "Sign Out" : undefined}
+        >
           <RiLogoutCircleRLine size={18} />
           <span>Sign Out</span>
         </button>

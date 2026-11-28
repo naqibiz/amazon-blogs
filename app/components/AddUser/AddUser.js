@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { Form } from "react-bootstrap";
 import { FaEye, FaEyeSlash } from "react-icons/fa6";
-import { FiShield, FiUserPlus, FiCheck, FiX } from "react-icons/fi";
+import { FiShield } from "react-icons/fi";
 import InputFormControl from "../InputFormControl/InputFormControl";
 import Button from "../Button/Button";
 import { toast } from "react-toastify";
@@ -12,6 +12,9 @@ import { register } from "@/app/database/firebaseConfig";
 import { useAppDispatch } from "@/src/store/hooks";
 import { invalidateDashboardCache } from "@/src/store/slices/dashboardSlice";
 import PanelHead from "../PanelHead/PanelHead";
+import PasswordChecklist, {
+  getPasswordChecks,
+} from "../Authentication/PasswordChecklist";
 
 const AddUser = ({ setAuthType }) => {
   const router = useRouter();
@@ -34,13 +37,7 @@ const AddUser = ({ setAuthType }) => {
     }));
   };
 
-  // Password requirements
-  const hasLength = form.password.length >= 8;
-  const hasUpper = /[A-Z]/.test(form.password);
-  const hasLower = /[a-z]/.test(form.password);
-  const hasNumber = /\d/.test(form.password);
-  const hasSpecial = /[!@#$%^&*]/.test(form.password);
-  const isPasswordValid = hasLength && hasUpper && hasLower && hasNumber && hasSpecial;
+  const { isValid: isPasswordValid } = getPasswordChecks(form.password);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -60,15 +57,15 @@ const AddUser = ({ setAuthType }) => {
 
     setLoading(true);
     try {
-      await register({
-        email: form.email,
+      const res = await register({
+        email: form.email.trim(),
         password: form.password,
-        fullName: form.fullname,
+        fullName: form.fullname.trim(),
       });
 
-      dispatch(invalidateDashboardCache());
-      toast.success("Administrator account registered successfully!", toastStyle);
+      if (!res?.success) return;
 
+      dispatch(invalidateDashboardCache());
       setForm({
         fullname: "",
         email: "",
@@ -76,11 +73,7 @@ const AddUser = ({ setAuthType }) => {
         confirmPassword: "",
       });
 
-      if (setAuthType) {
-        setAuthType("login");
-      } else {
-        router.push("/panel/dashboard");
-      }
+      router.push("/panel/dashboard");
     } catch (error) {
       console.error("Registration error:", error);
       toast.error(
@@ -96,134 +89,113 @@ const AddUser = ({ setAuthType }) => {
 
   return (
     <div>
-      {isInsidePanel && <PanelHead tittle="Security &amp; User Access" />}
+      {isInsidePanel && <PanelHead tittle="Security & User Access" />}
 
       <div
-        className="admin_form_card"
+        className={isInsidePanel ? "admin_form_card" : "auth_section_body"}
         style={{
           marginTop: isInsidePanel ? "18px" : "0",
           maxWidth: isInsidePanel ? "680px" : "100%",
         }}
       >
-        <div className="admin_form_header">
+        <div
+          className={
+            isInsidePanel ? "admin_form_header" : "auth_section_header"
+          }
+        >
+          {!isInsidePanel && (
+            <div className="auth_section_icon">
+              <FiShield size={20} />
+            </div>
+          )}
           <div>
-            <h3 className="admin_form_title">
-              <FiShield style={{ marginRight: "8px", color: "#f3971b" }} />
+            <h3
+              className={
+                isInsidePanel ? "admin_form_title" : "auth_section_title"
+              }
+            >
+              {isInsidePanel && (
+                <FiShield style={{ marginRight: "8px", color: "#f3971b" }} />
+              )}
               Register Administrator Account
             </h3>
-            <p className="admin_form_subtitle">
+            <p
+              className={
+                isInsidePanel ? "admin_form_subtitle" : "auth_section_subtitle"
+              }
+            >
               Grant dashboard management and catalog editing permissions
             </p>
           </div>
-          <span className="admin_nav_count_badge">Role: Administrator</span>
+          {isInsidePanel && (
+            <span className="admin_nav_count_badge">Role: Administrator</span>
+          )}
         </div>
 
-        <Form onSubmit={handleSubmit} style={{ marginTop: "24px" }}>
-          <div style={{ marginBottom: "16px" }}>
-            <InputFormControl
-              required={true}
-              label="Full Name *"
-              type="text"
-              name="fullname"
-              placeholder="e.g. Sarah Jenkins"
-              onChange={handleFormChange}
-              value={form.fullname}
-            />
-          </div>
+        <Form
+          onSubmit={handleSubmit}
+          style={{ marginTop: isInsidePanel ? "24px" : "0" }}
+        >
+          <InputFormControl
+            required={true}
+            label="Full Name *"
+            type="text"
+            name="fullname"
+            placeholder="e.g. Sarah Jenkins"
+            onChange={handleFormChange}
+            value={form.fullname}
+          />
 
-          <div style={{ marginBottom: "16px" }}>
-            <InputFormControl
-              required={true}
-              label="Email Address *"
-              type="email"
-              name="email"
-              placeholder="admin@example.com"
-              onChange={handleFormChange}
-              value={form.email}
-            />
-          </div>
+          <InputFormControl
+            required={true}
+            label="Email Address *"
+            type="email"
+            name="email"
+            placeholder="admin@example.com"
+            onChange={handleFormChange}
+            value={form.email}
+          />
 
-          {/* Password */}
-          <div style={{ marginBottom: "16px", position: "relative" }}>
-            <InputFormControl
-              required={true}
-              label="Password *"
-              type={passwordVisible ? "text" : "password"}
-              name="password"
-              placeholder="••••••••"
-              onChange={handleFormChange}
-              value={form.password}
-            />
-            <div
-              className="password_trigger"
-              onClick={() => setPasswordVisible(!passwordVisible)}
-              style={{
-                position: "absolute",
-                right: "14px",
-                top: "42px",
-                cursor: "pointer",
-                color: "#64748b",
-              }}
-            >
-              {passwordVisible ? <FaEyeSlash size={18} /> : <FaEye size={18} />}
-            </div>
-          </div>
+          <InputFormControl
+            required={true}
+            label="Password *"
+            type={passwordVisible ? "text" : "password"}
+            name="password"
+            placeholder="••••••••"
+            onChange={handleFormChange}
+            value={form.password}
+            icon={
+              passwordVisible ? <FaEyeSlash size={17} /> : <FaEye size={17} />
+            }
+            onClickIcon={() => setPasswordVisible(!passwordVisible)}
+          />
 
-          {/* Confirm Password */}
-          <div style={{ marginBottom: "20px", position: "relative" }}>
-            <InputFormControl
-              required={true}
-              label="Confirm Password *"
-              type={confirmpasswordVisible ? "text" : "password"}
-              name="confirmPassword"
-              placeholder="••••••••"
-              onChange={handleFormChange}
-              value={form.confirmPassword}
-            />
-            <div
-              className="password_trigger"
-              onClick={() => setConfirmPasswordVisible(!confirmpasswordVisible)}
-              style={{
-                position: "absolute",
-                right: "14px",
-                top: "42px",
-                cursor: "pointer",
-                color: "#64748b",
-              }}
-            >
-              {confirmpasswordVisible ? <FaEyeSlash size={18} /> : <FaEye size={18} />}
-            </div>
-          </div>
+          <InputFormControl
+            required={true}
+            label="Confirm Password *"
+            type={confirmpasswordVisible ? "text" : "password"}
+            name="confirmPassword"
+            placeholder="••••••••"
+            onChange={handleFormChange}
+            value={form.confirmPassword}
+            icon={
+              confirmpasswordVisible ? (
+                <FaEyeSlash size={17} />
+              ) : (
+                <FaEye size={17} />
+              )
+            }
+            onClickIcon={() =>
+              setConfirmPasswordVisible(!confirmpasswordVisible)
+            }
+          />
 
-          {/* Password Checklist */}
-          {form.password && (
-            <div className="admin_password_checklist">
-              <span style={{ fontSize: "12px", fontWeight: "600", color: "#475569", display: "block", marginBottom: "6px" }}>
-                Password Security Checklist:
-              </span>
-              <ul className="admin_checklist_ul">
-                <li className={hasLength ? "valid" : "invalid"}>
-                  {hasLength ? <FiCheck /> : <FiX />} 8+ characters
-                </li>
-                <li className={hasUpper ? "valid" : "invalid"}>
-                  {hasUpper ? <FiCheck /> : <FiX />} Uppercase letter
-                </li>
-                <li className={hasLower ? "valid" : "invalid"}>
-                  {hasLower ? <FiCheck /> : <FiX />} Lowercase letter
-                </li>
-                <li className={hasNumber ? "valid" : "invalid"}>
-                  {hasNumber ? <FiCheck /> : <FiX />} Number
-                </li>
-                <li className={hasSpecial ? "valid" : "invalid"}>
-                  {hasSpecial ? <FiCheck /> : <FiX />} Special character (!@#$%^&amp;*)
-                </li>
-              </ul>
-            </div>
-          )}
+          <PasswordChecklist password={form.password} />
 
-          <div style={{ marginTop: "24px" }}>
+          <div style={{ marginTop: "20px" }}>
             <Button
               btnTitle="Create Administrator Account"
+              loadingText="Creating Account..."
               type="submit"
               isLoading={loading}
               disabled={loading || !isPasswordValid}

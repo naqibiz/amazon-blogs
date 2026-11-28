@@ -64,5 +64,6 @@ export const store = configureStore({
     }),
 });
 
-export const persistor = persistStore(store);
+export const persistor =
+  typeof window !== "undefined" ? persistStore(store) : null;
 

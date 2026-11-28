@@ -12,27 +12,38 @@ const useAuthRedirect = () => {
   const dispatch = useAppDispatch();
   const [currentUser, setCurrentUser] = useState(null);
   const isPanelRoute = pathname?.includes("/panel");
+  const isAuthRoute = pathname === "/admin-panel-auth";
 
   useEffect(() => {
-    if (isPanelRoute) {
-      const unsubscribe = onAuthStateChanged(auth, (user) => {
-        if (user) {
-          const userData = {
-            uid: user.uid,
-            email: user.email,
-            displayName: user.displayName,
-          };
-          setCurrentUser(user);
-          dispatch(setUser(userData));
-        } else {
-          dispatch(setUser(null));
-          router.push("/admin-panel-auth");
-        }
-      });
+    if (!isPanelRoute && !isAuthRoute) return;
 
-      return () => unsubscribe();
-    }
-  }, [isPanelRoute, router, dispatch]);
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        const userData = {
+          uid: user.uid,
+          email: user.email,
+          displayName: user.displayName,
+        };
+        setCurrentUser(user);
+        dispatch(setUser(userData));
+
+        if (isAuthRoute && typeof window !== "undefined") {
+          const params = new URLSearchParams(window.location.search);
+          if (params.get("mode") !== "resetPassword") {
+            router.replace("/panel/dashboard");
+          }
+        }
+      } else {
+        setCurrentUser(null);
+        dispatch(setUser(null));
+        if (isPanelRoute) {
+          router.replace("/admin-panel-auth");
+        }
+      }
+    });
+
+    return () => unsubscribe();
+  }, [isPanelRoute, isAuthRoute, router, dispatch]);
 
   return { currentUser };
 };

@@ -5,9 +5,10 @@ import Loader from "./Loader";
 
 const Button = ({
   btnTitle,
-  className,
-  btnClassName,
-  type,
+  loadingText,
+  className = "",
+  btnClassName = "",
+  type = "button",
   disabled,
   onClick,
   isLoading,
@@ -22,7 +23,14 @@ const Button = ({
           isLoading ? "cursor-not-allowed" : ""
         }`}
       >
-        {isLoading ? <Loader /> : btnTitle}
+        {isLoading ? (
+          <span className="btn_loading_content">
+            <Loader />
+            {loadingText && <span>{loadingText}</span>}
+          </span>
+        ) : (
+          btnTitle
+        )}
       </button>
     </div>
   );

@@ -1,7 +1,7 @@
 import React from "react";
 
 const Loader = () => {
-  return <div class="spinner"></div>;
+  return <span className="spinner" aria-hidden="true" />;
 };
 
 export default Loader;

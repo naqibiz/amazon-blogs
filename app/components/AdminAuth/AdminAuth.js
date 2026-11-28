@@ -5,10 +5,11 @@ import { Form } from "react-bootstrap";
 import InputFormControl from "../InputFormControl/InputFormControl";
 import Button from "../Button/Button";
 import { FaEye, FaEyeSlash } from "react-icons/fa6";
+import { FiLogIn } from "react-icons/fi";
 import { useRouter } from "next/navigation";
-import { login, resetPassword } from "@/app/database/firebaseConfig";
+import { login } from "@/app/database/firebaseConfig";
 
-const AdminAuth = () => {
+const AdminAuth = ({ onForgotPassword }) => {
   const router = useRouter();
   const [form, setForm] = useState({
     email: "",
@@ -16,7 +17,6 @@ const AdminAuth = () => {
   });
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [resetLoading, setResetLoading] = useState(false);
 
   const handleFormChange = (e) => {
     const { name, value } = e.target;
@@ -30,8 +30,13 @@ const AdminAuth = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      await login({ email: form.email, password: form.password });
-      router.push("/panel/dashboard");
+      const res = await login({
+        email: form.email.trim(),
+        password: form.password,
+      });
+      if (res?.success) {
+        router.push("/panel/dashboard");
+      }
     } catch (error) {
       console.error("Login error:", error);
     } finally {
@@ -39,65 +44,58 @@ const AdminAuth = () => {
     }
   };
 
-  const handleForgotPassword = async () => {
-    if (!form.email) {
-      toast.error("Please enter your email first.");
-      return;
-    }
-
-    setResetLoading(true);
-
-    try {
-      await resetPassword(form.email);
-    } catch (error) {
-      console.error("Reset Password Error:", error);
-    } finally {
-      setResetLoading(false);
-    }
-  };
-
-  const togglePasswordVisibility = () => {
-    setPasswordVisible(!passwordVisible);
-  };
-
   return (
-    <div className="cms_panle_auth_wrapper">
+    <div className="auth_section_body">
+      <div className="auth_section_header">
+        <div className="auth_section_icon">
+          <FiLogIn size={20} />
+        </div>
+        <div>
+          <h3 className="auth_section_title">Welcome Back</h3>
+          <p className="auth_section_subtitle">
+            Sign in to manage ItemzFinder dashboard &amp; catalog
+          </p>
+        </div>
+      </div>
+
       <Form onSubmit={handleSubmit}>
         <InputFormControl
           required={true}
-          label="E-Mail*"
+          label="Email Address *"
           type="email"
           name="email"
+          placeholder="admin@example.com"
           onChange={handleFormChange}
           value={form.email}
         />
         <InputFormControl
           required={true}
-          label="Password*"
+          label="Password *"
           type={passwordVisible ? "text" : "password"}
           name="password"
+          placeholder="••••••••"
           onChange={handleFormChange}
           value={form.password}
-          icon={passwordVisible ? <FaEye /> : <FaEyeSlash />}
-          onClickIcon={togglePasswordVisibility}
+          icon={passwordVisible ? <FaEyeSlash size={17} /> : <FaEye size={17} />}
+          onClickIcon={() => setPasswordVisible(!passwordVisible)}
         />
 
-        <p
-          onClick={!resetLoading ? handleForgotPassword : null}
-          style={{
-            cursor: resetLoading ? "not-allowed" : "pointer",
-            color: "#f3971b",
-            fontSize: "14px",
-            marginBottom: "20px",
-            marginTop: "-5px",
-            textAlign: "right",
-            opacity: resetLoading ? 0.6 : 1,
-          }}
-        >
-          {resetLoading ? "Sending reset email..." : "Forgot Password?"}
-        </p>
+        <div className="auth_forgot_row">
+          <button
+            type="button"
+            className="auth_forgot_link"
+            onClick={onForgotPassword}
+          >
+            Forgot Password?
+          </button>
+        </div>
 
-        <Button btnTitle={`Login User`} type="submit" isLoading={loading} />
+        <Button
+          btnTitle="Sign In"
+          loadingText="Signing In..."
+          type="submit"
+          isLoading={loading}
+        />
       </Form>
     </div>
   );
