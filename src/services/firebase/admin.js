@@ -1,18 +1,19 @@
-import { cert, getApps, initializeApp } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
+import crypto from "crypto";
 
-function getServiceAccountCredential() {
+function getServiceAccountConfig() {
   const rawJson = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
   if (rawJson) {
     try {
       const parsed = JSON.parse(rawJson);
-      if (parsed.private_key) {
-        parsed.private_key = parsed.private_key.replace(/\\n/g, "\n");
+      if (parsed.project_id && parsed.client_email && parsed.private_key) {
+        return {
+          projectId: parsed.project_id,
+          clientEmail: parsed.client_email,
+          privateKey: parsed.private_key.replace(/\\n/g, "\n"),
+        };
       }
-      return parsed;
     } catch (err) {
       console.error("Invalid FIREBASE_SERVICE_ACCOUNT_KEY JSON:", err);
-      return null;
     }
   }
 
@@ -33,29 +34,111 @@ function getServiceAccountCredential() {
   return null;
 }
 
-export function getAdminAuth() {
-  if (getApps().length > 0) {
-    return { adminAuth: getAuth(), error: null };
+function base64UrlEncode(input) {
+  const buf = Buffer.isBuffer(input) ? input : Buffer.from(input);
+  return buf
+    .toString("base64")
+    .replace(/=/g, "")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_");
+}
+
+async function getGoogleAccessToken({ clientEmail, privateKey }) {
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64UrlEncode(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const payload = base64UrlEncode(
+    JSON.stringify({
+      iss: clientEmail,
+      scope: "https://www.googleapis.com/auth/identitytoolkit",
+      aud: "https://oauth2.googleapis.com/token",
+      iat: now,
+      exp: now + 3600,
+    })
+  );
+
+  const unsignedJwt = `${header}.${payload}`;
+  const signer = crypto.createSign("RSA-SHA256");
+  signer.update(unsignedJwt);
+  const signature = base64UrlEncode(signer.sign(privateKey));
+  const assertion = `${unsignedJwt}.${signature}`;
+
+  const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion,
+    }),
+  });
+
+  const tokenData = await tokenRes.json();
+  if (!tokenRes.ok || !tokenData?.access_token) {
+    throw new Error(
+      tokenData?.error_description ||
+        tokenData?.error ||
+        "Failed to obtain Google OAuth access token."
+    );
   }
 
-  const serviceAccount = getServiceAccountCredential();
-  if (!serviceAccount) {
+  return tokenData.access_token;
+}
+
+export async function generatePasswordResetOobCode(email) {
+  const config = getServiceAccountConfig();
+  if (!config) {
     return {
-      adminAuth: null,
+      oobCode: null,
+      fallback: true,
       error: "Firebase Admin credentials are not configured.",
+      status: 503,
     };
   }
 
-  try {
-    const app = initializeApp({
-      credential: cert(serviceAccount),
-    });
-    return { adminAuth: getAuth(app), error: null };
-  } catch (err) {
-    console.error("Firebase Admin initialization error:", err);
-    return {
-      adminAuth: null,
-      error: err?.message || "Failed to initialize Firebase Admin.",
-    };
+  const accessToken = await getGoogleAccessToken(config);
+
+  const res = await fetch(
+    `https://identitytoolkit.googleapis.com/v1/projects/${config.projectId}/accounts:sendOobCode`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        requestType: "PASSWORD_RESET",
+        email: email.trim(),
+        returnOobLink: true,
+      }),
+    }
+  );
+
+  const data = await res.json();
+  if (!res.ok) {
+    const errMsg = data?.error?.message || "";
+    if (errMsg.includes("EMAIL_NOT_FOUND")) {
+      return {
+        oobCode: null,
+        error: "No account found with this email address.",
+        status: 404,
+      };
+    }
+    if (errMsg.includes("INVALID_EMAIL")) {
+      return {
+        oobCode: null,
+        error: "Please enter a valid email address.",
+        status: 400,
+      };
+    }
+    throw new Error(errMsg || "Could not generate password reset link.");
   }
+
+  const oobCode = data?.oobLink
+    ? new URL(data.oobLink).searchParams.get("oobCode")
+    : null;
+
+  if (!oobCode) {
+    throw new Error("Failed to extract reset code.");
+  }
+
+  return { oobCode, status: 200 };
 }

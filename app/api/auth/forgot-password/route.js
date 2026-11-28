@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import nodemailer from "nodemailer";
 import { NextResponse } from "next/server";
-import { getAdminAuth } from "@/services/firebase/admin";
+import { generatePasswordResetOobCode } from "@/services/firebase/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,14 +38,6 @@ export const POST = async (request) => {
       );
     }
 
-    const { adminAuth, error: adminError } = getAdminAuth();
-    if (!adminAuth) {
-      return NextResponse.json(
-        { fallback: true, error: adminError },
-        { status: 503 }
-      );
-    }
-
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
       return NextResponse.json(
         { fallback: true, error: "SMTP email credentials are not configured." },
@@ -53,37 +45,17 @@ export const POST = async (request) => {
       );
     }
 
-    let firebaseLink;
-    try {
-      firebaseLink = await adminAuth.generatePasswordResetLink(email.trim());
-    } catch (err) {
-      const code = err?.code || "";
-      if (code === "auth/user-not-found") {
-        return NextResponse.json(
-          { error: "No account found with this email address." },
-          { status: 404 }
-        );
-      }
-      if (code === "auth/invalid-email") {
-        return NextResponse.json(
-          { error: "Please enter a valid email address." },
-          { status: 400 }
-        );
-      }
-      console.error("generatePasswordResetLink error:", err);
-      return NextResponse.json(
-        { error: err?.message || "Could not generate password reset link." },
-        { status: 500 }
-      );
-    }
-
-    const parsedUrl = new URL(firebaseLink);
-    const oobCode = parsedUrl.searchParams.get("oobCode");
+    const {
+      oobCode,
+      fallback,
+      error: oobError,
+      status: oobStatus,
+    } = await generatePasswordResetOobCode(email);
 
     if (!oobCode) {
       return NextResponse.json(
-        { error: "Failed to extract reset code." },
-        { status: 500 }
+        { ...(fallback ? { fallback: true } : {}), error: oobError },
+        { status: oobStatus || 500 }
       );
     }
 
