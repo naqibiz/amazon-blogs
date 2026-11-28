@@ -4,6 +4,9 @@ import nodemailer from "nodemailer";
 import { NextResponse } from "next/server";
 import { getAdminAuth } from "@/services/firebase/admin";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
 function getLoginLogoBuffer() {
   try {
     const svgPath = path.join(

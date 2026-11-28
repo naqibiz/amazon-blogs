@@ -24,7 +24,10 @@ export async function resetPassword(email) {
           origin: window.location.origin,
         }),
       });
-      const data = await response.json();
+      const contentType = response.headers.get("content-type") || "";
+      const data = contentType.includes("application/json")
+        ? await response.json()
+        : null;
 
       if (response.ok && data?.success) {
         toast.success(
@@ -34,7 +37,7 @@ export async function resetPassword(email) {
         return { success: true };
       }
 
-      if (!data?.fallback) {
+      if (data && !data.fallback) {
         const message = data?.error || "Failed to send reset link.";
         toast.error(message, toastStyle);
         return { success: false, error: message };
