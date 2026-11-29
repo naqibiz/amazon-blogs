@@ -36,7 +36,17 @@ export default function RootLayout({ children }) {
       <body className={rubik.className}>
         <ReduxProvider>
           {children}
-          <ToastContainer />
+          <ToastContainer
+            position="top-right"
+            autoClose={3200}
+            hideProgressBar={false}
+            newestOnTop
+            closeOnClick
+            pauseOnHover
+            draggable
+            theme="dark"
+            limit={3}
+          />
         </ReduxProvider>
       </body>
     </html>

@@ -26,6 +26,8 @@ export async function addProduct(products) {
       product_description,
       product_short_description,
       product_price,
+      product_original_price = "",
+      discount_percentage = "",
       product_url,
       category,
       product_type,
@@ -55,7 +57,9 @@ export async function addProduct(products) {
     }
 
     const imageUploadPromises = feature_images.map(async (image) => {
-      if (image && image.name) {
+      if (typeof image === "string" && image.startsWith("http")) {
+        return { url: image, path: "" };
+      } else if (image && image.name) {
         return await uploadToCloudinary(image);
       } else {
         console.error("Invalid image:", image);
@@ -75,6 +79,8 @@ export async function addProduct(products) {
       product_description,
       product_short_description,
       product_price,
+      product_original_price,
+      discount_percentage,
       product_url,
       category,
       imageUrls,
@@ -133,7 +139,9 @@ export async function updateProduct(
     );
 
     for (const removedPath of removedImagesPaths) {
-      await deleteFromCloudinary(removedPath);
+      if (removedPath && !removedPath.startsWith("http")) {
+        await deleteFromCloudinary(removedPath);
+      }
     }
 
     const updatedImageUrls = [];
@@ -169,8 +177,10 @@ export async function deleteProduct(id) {
     if (productSnapshot.exists()) {
       const productData = productSnapshot.data();
 
-      const imageDeletions = productData.imageUrls.map(async (image) => {
-        await deleteFromCloudinary(image.path);
+      const imageDeletions = (productData.imageUrls || []).map(async (image) => {
+        if (image?.path) {
+          await deleteFromCloudinary(image.path);
+        }
       });
 
       await Promise.all(imageDeletions);

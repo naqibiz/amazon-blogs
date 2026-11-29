@@ -79,7 +79,6 @@ const CategoryList = () => {
       setCategoryItems((prev) => prev.filter((item) => item.id !== dataId));
       dispatch(fetchCategories());
       dispatch(invalidateDashboardCache());
-      toast.success("Category deleted successfully", toastStyle);
     } catch (error) {
       console.error("Error deleting category:", error);
       toast.error("Failed to delete category", toastStyle);

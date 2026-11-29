@@ -2,13 +2,13 @@ import { Bounce } from "react-toastify";
 
 export const toastStyle = {
   position: "top-right",
-  autoClose: 3000,
+  autoClose: 3200,
   hideProgressBar: false,
   closeOnClick: true,
   pauseOnHover: true,
   draggable: true,
   progress: undefined,
-  theme: "colored",
+  theme: "dark",
   transition: Bounce,
 };
 

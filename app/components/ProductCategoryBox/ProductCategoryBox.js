@@ -4,6 +4,18 @@ import React from "react";
 import { BsCurrencyDollar } from "react-icons/bs";
 
 const ProductCategoryBox = ({ data }) => {
+  const currentPrice = parseFloat(data?.product_price);
+  const originalPrice = parseFloat(data?.product_original_price);
+  const hasDiscount =
+    Number.isFinite(currentPrice) &&
+    Number.isFinite(originalPrice) &&
+    originalPrice > currentPrice &&
+    currentPrice > 0;
+  const discountPercent = hasDiscount
+    ? Number(data?.discount_percentage) ||
+      Math.round(((originalPrice - currentPrice) / originalPrice) * 100)
+    : 0;
+
   return (
     <div className="latest_product_grid">
       <Link
@@ -16,7 +28,12 @@ const ProductCategoryBox = ({ data }) => {
         }}
       >
         <div className="product_image">
-          <img src={data?.imageUrls[0]?.url} alt="" />
+          <img
+            src={data?.imageUrls[0]?.url}
+            alt={data?.product_title || "Product"}
+            loading="lazy"
+            decoding="async"
+          />
         </div>
         <div className="product-content">
           <div className="sponsored_type">
@@ -29,13 +46,16 @@ const ProductCategoryBox = ({ data }) => {
             {data?.product_short_description}
           </p>
           <div className="product_price_main">
+            {discountPercent > 0 && (
+              <span className="product_discount_badge">-{discountPercent}%</span>
+            )}
             <p className="product-price">
               <sup>
                 <BsCurrencyDollar />
               </sup>
               {data?.product_price}
             </p>
-            <del>$ 19.99</del>
+            {hasDiscount && <del>${data?.product_original_price}</del>}
           </div>
         </div>
       </Link>

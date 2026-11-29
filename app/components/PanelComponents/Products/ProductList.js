@@ -90,7 +90,6 @@ const ProductList = () => {
       setProductItems((prev) => prev.filter((item) => item.id !== dataId));
       dispatch(fetchProducts());
       dispatch(invalidateDashboardCache());
-      toast.success("Product deleted successfully", toastStyle);
     } catch (error) {
       console.error("Error deleting product:", error);
       toast.error("Failed to delete product", toastStyle);

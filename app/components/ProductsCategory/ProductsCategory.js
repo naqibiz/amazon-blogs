@@ -1,40 +1,28 @@
 "use client";
 
-import { getProducts } from "@/app/database/firebaseConfig";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { Col, Container, Row } from "react-bootstrap";
-import { BsCurrencyDollar, BsFillInfoCircleFill } from "react-icons/bs";
+import { BsFillInfoCircleFill } from "react-icons/bs";
 import ProductCategoryBox from "../ProductCategoryBox/ProductCategoryBox";
 import SkeletonLoader from "../SkeletonLoader/SkeletonLoader";
+import { useAppDispatch, useAppSelector } from "@/src/store/hooks";
+import { fetchProducts } from "@/src/store/slices/productSlice";
 
 const ProductsCategory = ({ data }) => {
-  const [productItems, setProductItems] = useState([]);
-  const [isFetched, setIsFetched] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const dispatch = useAppDispatch();
+  const { items: allProducts, loading: storeLoading } = useAppSelector(
+    (state) => state.products
+  );
 
   useEffect(() => {
-    const fetchProductItems = async () => {
-      try {
-        setLoading(true);
-        const items = await getProducts();
-        const filtered = items?.filter(
-          (val) => val?.categoryType === data?.category
-        );
-        setProductItems(filtered);
-      } catch (error) {
-        console.error("Error fetching product items:", error);
-        setProductItems([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (data?.category) {
-      fetchProductItems();
+    if (data?.category && (!allProducts || allProducts.length === 0)) {
+      dispatch(fetchProducts());
     }
-  }, [data?.category]);
+  }, [data?.category, allProducts, dispatch]);
+
+  const productItems =
+    allProducts?.filter((val) => val?.categoryType === data?.category) || [];
+  const loading = storeLoading && allProducts.length === 0;
 
   return (
     <div className="latest_product_listing category_product_listing">

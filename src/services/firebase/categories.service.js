@@ -63,6 +63,40 @@ export async function addCategoryCollection(categoryInfo) {
   }
 }
 
+// ENSURE CATEGORY EXISTS (AUTO-MATCH OR AUTO-CREATE)
+export async function ensureCategoryExists(categoryName, imageUrl = "") {
+  const trimmed = String(categoryName || "").trim();
+  if (!trimmed) return null;
+
+  try {
+    const existing = await getCategoryCollections();
+    const matched = existing.find(
+      (cat) =>
+        cat?.category_name?.trim().toLowerCase() === trimmed.toLowerCase()
+    );
+    if (matched) return matched;
+
+    const category_slug = trimmed
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+
+    const payload = {
+      category_name: trimmed,
+      category_slug: category_slug || "general",
+      category_type: "amazon",
+      imageUrls: imageUrl ? [{ url: imageUrl, path: "" }] : [],
+      createdAt: Timestamp.now(),
+    };
+
+    const docRef = await addDoc(collection(db, "categories"), payload);
+    return { id: docRef.id, ...payload };
+  } catch (error) {
+    console.error("ensureCategoryExists error:", error);
+    return null;
+  }
+}
+
 // GET CATEGORY COLLECTION
 export async function getCategoryCollections() {
   try {

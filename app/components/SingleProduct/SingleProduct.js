@@ -10,15 +10,17 @@ import CategoryListings from "../CategoryListings/CategoryListings";
 import LatestProducts from "../LatestProducts/LatestProducts";
 import QRCode from "qrcode.react";
 import ProductCategoryBox from "../ProductCategoryBox/ProductCategoryBox";
-import { getProducts } from "@/app/database/firebaseConfig";
 import SkeletonLoader from "../SkeletonLoader/SkeletonLoader";
 import PageLoader from "../PageLoader/PageLoader";
 import logo from "/public/assets/images/qr-code.svg";
+import { useAppDispatch, useAppSelector } from "@/src/store/hooks";
+import { fetchProducts } from "@/src/store/slices/productSlice";
 
 const SingleProductDetail = ({ data }) => {
-  const [productItems, setProductItems] = useState([]);
-  const [isFetched, setIsFetched] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const dispatch = useAppDispatch();
+  const { items: allProducts, loading: storeLoading } = useAppSelector(
+    (state) => state.products
+  );
   const [currentImage, setCurrentImage] = useState(null);
   const [magnifierPosition, setMagnifierPosition] = useState({ x: 0, y: 0 });
   const [showMagnifier, setShowMagnifier] = useState(false);
@@ -26,33 +28,15 @@ const SingleProductDetail = ({ data }) => {
   const [qrdata, setQRData] = useState("No result");
 
   useEffect(() => {
-    const fetchProductItems = async () => {
-      try {
-        setLoading(true);
-        const items = await getProducts();
-        const categoryTypeData = items?.filter(
-          (val) => val?.categoryType === data?.type
-        );
-        setProductItems(categoryTypeData);
-      } catch (error) {
-        console.error("Error fetching product items:", error);
-      } finally {
-        setLoading(false);
-        setIsFetched(true);
-      }
-    };
-
-    // if (!isFetched) {
-    //   fetchProductItems();
-    // }
-    if (data?.id && data?.type) {
-      fetchProductItems();
+    if (data?.id && (!allProducts || allProducts.length === 0)) {
+      dispatch(fetchProducts());
     }
-  }, [data]);
+  }, [data?.id, allProducts, dispatch]);
 
+  const productItems =
+    allProducts?.filter((val) => val?.categoryType === data?.type) || [];
+  const loading = storeLoading && productItems.length === 0;
   const ProductData = productItems?.find((val) => val?.id === data?.id);
-
-  console.log(ProductData, "ProductDataProductData");
 
   useEffect(() => {
     if (ProductData?.imageUrls?.length > 0) {
@@ -188,12 +172,45 @@ const SingleProductDetail = ({ data }) => {
               <Col lg={2}>
                 <div className="product_purchase_info">
                   <div className="product_purchase_info_content">
-                    <p className="product-price">
-                      <sup>
-                        <BsCurrencyDollar />
-                      </sup>
-                      {ProductData?.product_price}
-                    </p>
+                    {(() => {
+                      const current = parseFloat(ProductData?.product_price);
+                      const original = parseFloat(
+                        ProductData?.product_original_price
+                      );
+                      const hasDiscount =
+                        Number.isFinite(current) &&
+                        Number.isFinite(original) &&
+                        original > current &&
+                        current > 0;
+                      const discount = hasDiscount
+                        ? Number(ProductData?.discount_percentage) ||
+                          Math.round(((original - current) / original) * 100)
+                        : 0;
+
+                      return (
+                        <div className="single_product_price_block">
+                          <div className="single_product_price_row">
+                            {discount > 0 && (
+                              <span className="product_discount_badge">
+                                -{discount}%
+                              </span>
+                            )}
+                            <p className="product-price">
+                              <sup>
+                                <BsCurrencyDollar />
+                              </sup>
+                              {ProductData?.product_price}
+                            </p>
+                          </div>
+                          {hasDiscount && (
+                            <p className="single_product_list_price">
+                              List Price:{" "}
+                              <del>${ProductData?.product_original_price}</del>
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })()}
                     {ProductData?.tags?.length > 0 && (
                       <div className="product_tags">
                         {ProductData?.tags &&

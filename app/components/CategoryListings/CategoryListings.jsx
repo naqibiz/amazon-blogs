@@ -18,7 +18,7 @@ const CategoryListings = () => {
   const options = { loop: true };
   const dispatch = useAppDispatch();
   const {
-    mostPopular: categoryItems,
+    items: categoryItems,
     isLoading: loading,
     lastFetched,
   } = useAppSelector((state) => state.categories);

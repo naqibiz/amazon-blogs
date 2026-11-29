@@ -104,7 +104,6 @@ const AddNewCategory = ({ data }) => {
         );
         dispatch(fetchCategories());
         dispatch(invalidateDashboardCache());
-        toast.success("Category updated successfully", toastStyle);
         router.push("/panel/categories");
       } catch (error) {
         console.error("Error updating category:", error);
@@ -123,7 +122,6 @@ const AddNewCategory = ({ data }) => {
         });
         dispatch(fetchCategories());
         dispatch(invalidateDashboardCache());
-        toast.success("Category created successfully", toastStyle);
         setForm({
           category_name: "",
           category_type: "",

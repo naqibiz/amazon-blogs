@@ -16,9 +16,12 @@ import {
   FiTag,
   FiArrowLeft,
   FiCheck,
+  FiSearch,
+  FiDownload,
 } from "react-icons/fi";
 import {
   addProduct,
+  ensureCategoryExists,
   getCategoryCollections,
   getProducts,
   getSubscription,
@@ -42,6 +45,8 @@ const AddNewProduct = ({ data }) => {
     product_description: "",
     product_short_description: "",
     product_price: "",
+    product_original_price: "",
+    discount_percentage: "",
     product_url: "",
     category: "",
     product_type: "",
@@ -63,6 +68,10 @@ const AddNewProduct = ({ data }) => {
   const [updateStatus, setUpdateStatus] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadingUpdate, setLoadingUpdate] = useState(false);
+  const [amazonQuery, setAmazonQuery] = useState("");
+  const [amazonLoading, setAmazonLoading] = useState(false);
+  const [amazonResults, setAmazonResults] = useState([]);
+  const [importingAsin, setImportingAsin] = useState("");
 
   const predefinedLabels = [
     "Brand",
@@ -79,10 +88,21 @@ const AddNewProduct = ({ data }) => {
 
   const handleFormChange = (e) => {
     const { name, value } = e.target;
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setForm((prev) => {
+      const next = { ...prev, [name]: value };
+      if (name === "product_price" || name === "product_original_price") {
+        const current = parseFloat(next.product_price);
+        const original = parseFloat(next.product_original_price);
+        next.discount_percentage =
+          Number.isFinite(current) &&
+          Number.isFinite(original) &&
+          original > current &&
+          current > 0
+            ? String(Math.round(((original - current) / original) * 100))
+            : "";
+      }
+      return next;
+    });
   };
 
   const handleOnChange = (type, index, e) => {
@@ -135,6 +155,8 @@ const AddNewProduct = ({ data }) => {
         product_description: currentProd.product_description || "",
         product_short_description: currentProd.product_short_description || "",
         product_price: currentProd.product_price || "",
+        product_original_price: currentProd.product_original_price || "",
+        discount_percentage: currentProd.discount_percentage || "",
         product_url: currentProd.product_url || "",
         category: currentProd.category || "",
         product_type: currentProd.product_type || "",
@@ -237,6 +259,131 @@ const AddNewProduct = ({ data }) => {
     }
   };
 
+  // Amazon import helpers
+  const applyImportedProduct = async (imported) => {
+    const firstImg = imported?.imageUrls?.[0] || "";
+    let matchedCat = null;
+
+    if (imported?.categoryName) {
+      matchedCat = await ensureCategoryExists(imported.categoryName, firstImg);
+      if (matchedCat) {
+        setCategoryItems((prev) => {
+          const exists = prev.some(
+            (c) =>
+              c?.category_name?.toLowerCase() ===
+              matchedCat.category_name.toLowerCase()
+          );
+          return exists ? prev : [...prev, matchedCat];
+        });
+      }
+    }
+
+    setForm((prev) => ({
+      ...prev,
+      product_title: imported.product_title || prev.product_title,
+      product_price: imported.product_price || prev.product_price,
+      product_original_price:
+        imported.product_original_price || prev.product_original_price,
+      discount_percentage:
+        imported.discount_percentage || prev.discount_percentage,
+      product_number_sin: imported.product_number_sin || prev.product_number_sin,
+      product_url: imported.product_url || prev.product_url,
+      product_short_description:
+        imported.product_short_description || prev.product_short_description,
+      product_description:
+        imported.product_description || prev.product_description,
+      about_items:
+        imported.about_items?.length > 0
+          ? imported.about_items
+          : prev.about_items,
+      specifications:
+        imported.specifications?.length > 0
+          ? imported.specifications
+          : prev.specifications,
+      tags: imported.tags?.length > 0 ? imported.tags : prev.tags,
+      category: matchedCat?.category_name || prev.category,
+      product_type: prev.product_type || productType?.[0]?.name || "",
+    }));
+
+    if (matchedCat?.category_slug) {
+      setCategoryType(matchedCat.category_slug);
+    }
+
+    if (imported?.imageUrls?.length > 0) {
+      setUploadedFiles(imported.imageUrls);
+      setUploadedImages(imported.imageUrls);
+    }
+
+    setAmazonResults([]);
+    toast.success("Amazon product details imported! Review and publish.", toastStyle);
+  };
+
+  const handleImportByAsin = async (asinOrUrl) => {
+    setImportingAsin(asinOrUrl);
+    try {
+      const response = await fetch(
+        `/api/amazon/product?asin=${encodeURIComponent(asinOrUrl)}`
+      );
+      const resData = await response.json();
+      if (!response.ok || !resData?.success) {
+        toast.error(
+          resData?.error || "Could not fetch product from Amazon.",
+          toastStyle
+        );
+        return;
+      }
+      await applyImportedProduct(resData.product);
+    } catch (error) {
+      console.error("Amazon import error:", error);
+      toast.error("Failed to import Amazon product.", toastStyle);
+    } finally {
+      setImportingAsin("");
+    }
+  };
+
+  const handleAmazonLookup = async () => {
+    const q = amazonQuery.trim();
+    if (!q) {
+      toast.error("Enter an Amazon ASIN, URL, or search keyword.", toastStyle);
+      return;
+    }
+
+    const isAsinOrUrl =
+      /^[A-Z0-9]{10}$/i.test(q) ||
+      /(?:\/dp\/|\/gp\/product\/|\/ASIN\/|asin=)([A-Z0-9]{10})/i.test(q);
+
+    if (isAsinOrUrl) {
+      setAmazonLoading(true);
+      await handleImportByAsin(q);
+      setAmazonLoading(false);
+      return;
+    }
+
+    setAmazonLoading(true);
+    try {
+      const response = await fetch(
+        `/api/amazon/search?q=${encodeURIComponent(q)}`
+      );
+      const resData = await response.json();
+      if (!response.ok || !resData?.success) {
+        toast.error(
+          resData?.error || "Failed to search Amazon products.",
+          toastStyle
+        );
+        return;
+      }
+      setAmazonResults(resData.results || []);
+      if ((resData.results || []).length === 0) {
+        toast.info("No matching Amazon products found.", toastStyle);
+      }
+    } catch (error) {
+      console.error("Amazon search error:", error);
+      toast.error("Failed to search Amazon products.", toastStyle);
+    } finally {
+      setAmazonLoading(false);
+    }
+  };
+
   // Form submit
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -272,7 +419,6 @@ const AddNewProduct = ({ data }) => {
         );
         dispatch(fetchProducts());
         dispatch(invalidateDashboardCache());
-        toast.success("Product updated successfully", toastStyle);
         router.push("/panel/products");
       } catch (error) {
         console.error("Error updating product:", error);
@@ -288,6 +434,8 @@ const AddNewProduct = ({ data }) => {
           product_description: form.product_description,
           product_short_description: form.product_short_description,
           product_price: form.product_price,
+          product_original_price: form.product_original_price,
+          discount_percentage: form.discount_percentage,
           product_url: form.product_url,
           category: form.category,
           product_type: form.product_type,
@@ -319,7 +467,6 @@ const AddNewProduct = ({ data }) => {
 
           dispatch(fetchProducts());
           dispatch(invalidateDashboardCache());
-          toast.success("Product published successfully!", toastStyle);
           router.push("/panel/products");
         }
       } catch (error) {
@@ -338,6 +485,142 @@ const AddNewProduct = ({ data }) => {
         btnLinkTitle="Back to Products"
         btnLink="/panel/products"
       />
+
+      {!updateStatus && (
+        <div className="admin_form_card mb-4" style={{ marginTop: "18px" }}>
+          <div className="admin_form_header">
+            <div>
+              <h3 className="admin_form_title">
+                <FiDownload style={{ marginRight: "8px", color: "#f3971b" }} />
+                Import from Amazon (ASIN / URL / Keyword)
+              </h3>
+              <p className="admin_form_subtitle">
+                Auto-fill title, price, images, bullet points, specifications,
+                category &amp; your affiliate link
+              </p>
+            </div>
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              gap: "10px",
+              marginTop: "16px",
+              flexWrap: "wrap",
+            }}
+          >
+            <input
+              type="text"
+              className="admin_filter_input"
+              style={{ flex: "1 1 280px" }}
+              placeholder="Paste Amazon ASIN (e.g. B09JZT6YSS), Amazon URL, or search keyword..."
+              value={amazonQuery}
+              onChange={(e) => setAmazonQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleAmazonLookup();
+                }
+              }}
+            />
+            <button
+              type="button"
+              className="admin_small_add_btn"
+              onClick={handleAmazonLookup}
+              disabled={amazonLoading}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                padding: "10px 18px",
+                whiteSpace: "nowrap",
+              }}
+            >
+              <FiSearch size={15} />
+              {amazonLoading ? "Fetching..." : "Fetch / Search"}
+            </button>
+          </div>
+
+          {amazonResults.length > 0 && (
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
+                gap: "12px",
+                marginTop: "16px",
+              }}
+            >
+              {amazonResults.map((item) => (
+                <div
+                  key={item.asin}
+                  style={{
+                    border: "1px solid #e2e8f0",
+                    borderRadius: "10px",
+                    padding: "12px",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "space-between",
+                    gap: "10px",
+                    background: "#f8fafc",
+                  }}
+                >
+                  <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+                    {item.image && (
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        style={{
+                          width: "54px",
+                          height: "54px",
+                          objectFit: "contain",
+                          borderRadius: "6px",
+                          background: "#ffffff",
+                          padding: "4px",
+                          flexShrink: 0,
+                        }}
+                      />
+                    )}
+                    <div style={{ minWidth: 0 }}>
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: "13px",
+                          fontWeight: 600,
+                          color: "#0f172a",
+                          display: "-webkit-box",
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: "vertical",
+                          overflow: "hidden",
+                        }}
+                      >
+                        {item.title}
+                      </p>
+                      <span
+                        style={{
+                          fontSize: "12px",
+                          color: "#d97706",
+                          fontWeight: 600,
+                        }}
+                      >
+                        {item.formattedPrice || (item.price ? `$${item.price}` : item.asin)}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="admin_small_add_btn"
+                    disabled={importingAsin === item.asin}
+                    onClick={() => handleImportByAsin(item.asin)}
+                    style={{ width: "100%", padding: "7px 12px", fontSize: "12.5px" }}
+                  >
+                    {importingAsin === item.asin ? "Importing..." : "Import Product"}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       <Form onSubmit={handleSubmit} style={{ marginTop: "18px" }}>
         <Row className="g-4">
@@ -371,18 +654,33 @@ const AddNewProduct = ({ data }) => {
                 </div>
 
                 <Row>
-                  <Col md={6} style={{ marginBottom: "16px" }}>
+                  <Col md={4} style={{ marginBottom: "16px" }}>
                     <InputFormControl
                       required={true}
                       label="Price (USD) *"
                       type="number"
                       name="product_price"
-                      placeholder="e.g. 2498.00"
+                      placeholder="e.g. 79.99"
                       onChange={handleFormChange}
                       value={form.product_price}
                     />
                   </Col>
-                  <Col md={6} style={{ marginBottom: "16px" }}>
+                  <Col md={4} style={{ marginBottom: "16px" }}>
+                    <InputFormControl
+                      required={false}
+                      label={
+                        form.discount_percentage
+                          ? `List Price (-${form.discount_percentage}%)`
+                          : "List / Original Price (USD)"
+                      }
+                      type="number"
+                      name="product_original_price"
+                      placeholder="e.g. 99.99"
+                      onChange={handleFormChange}
+                      value={form.product_original_price}
+                    />
+                  </Col>
+                  <Col md={4} style={{ marginBottom: "16px" }}>
                     <InputFormControl
                       required={true}
                       label="Product ASIN / SKU *"

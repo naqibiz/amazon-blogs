@@ -3318,3 +3318,76 @@ textarea {
     max-width: 1280px !important;
   }
 }
+
+.product_discount_badge {
+  display: inline-flex;
+  align-items: center;
+  background: #fee2e2;
+  color: #cc0c39;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+.single_product_price_block {
+  margin-bottom: 10px;
+}
+.single_product_price_row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.single_product_price_row .product-price {
+  margin-bottom: 0;
+}
+.single_product_list_price {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: #64748b;
+}
+
+/* Custom Dark Toastify Theme with Colored Progress Bar */
+:root {
+  --toastify-color-dark: #141821;
+  --toastify-text-color-dark: #f8fafc;
+  --toastify-color-progress-success: #22c55e;
+  --toastify-color-progress-error: #ef4444;
+  --toastify-color-progress-warning: #f59e0b;
+  --toastify-color-progress-info: #3b82f6;
+}
+.Toastify__toast-theme--dark {
+  background: #141821;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 12px 14px;
+}
+.Toastify__progress-bar-theme--dark {
+  height: 3.5px;
+}
+.Toastify__progress-bar--success {
+  background: #22c55e !important;
+}
+.Toastify__progress-bar--error {
+  background: #ef4444 !important;
+}
+.Toastify__progress-bar--warning {
+  background: #f59e0b !important;
+}
+.Toastify__progress-bar--info {
+  background: #3b82f6 !important;
+}
+.Toastify__close-button--dark {
+  color: #94a3b8;
+  opacity: 0.85;
+}
+.Toastify__close-button--dark:hover {
+  color: #ffffff;
+  opacity: 1;
+}

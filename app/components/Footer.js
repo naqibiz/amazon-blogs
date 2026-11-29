@@ -154,7 +154,10 @@ const Footer = () => {
             </Row>
             <div className="copy_right_section">
               <div className="copy_right_inner">
-                <p>©2024 ItemzFinder, All right reserved</p>
+                <p>
+                  ©{new Date().getFullYear()} ItemzFinder, All rights reserved.
+                  As an Amazon Associate I earn from qualifying purchases.
+                </p>
               </div>
             </div>
           </Container>
