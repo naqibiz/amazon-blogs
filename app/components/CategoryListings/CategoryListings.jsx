@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect } from "react";
+import Link from "next/link";
 import { Container } from "react-bootstrap";
 import useEmblaCarousel from "embla-carousel-react";
 import {
@@ -54,20 +55,20 @@ const CategoryListings = () => {
           <div className="embla__viewport" ref={emblaRef}>
             <div className="embla__container">
               {categoryItems?.map((val, index) => (
-                <div className="embla__slide" key={index}>
-                  <div
+                <div className="embla__slide" key={val?.id || index}>
+                  <Link
+                    href={`/product-category?category=${encodeURIComponent(
+                      val?.category_slug || ""
+                    )}&name=${encodeURIComponent(val?.category_name || "")}`}
                     className="product_detail embla__slide__img"
                     style={{
+                      display: "block",
+                      textDecoration: "none",
                       backgroundImage: `url(${val?.imageUrls?.[0]?.url})`,
                     }}
-                    onClick={() =>
-                      router.push(
-                        `/product-category?category=${val?.category_slug}&name=${val?.category_name}`
-                      )
-                    }
                   >
                     <div className="caregory_name">{val?.category_name}</div>
-                  </div>
+                  </Link>
                 </div>
               ))}
             </div>

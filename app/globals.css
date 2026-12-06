@@ -865,8 +865,10 @@ body input.form-control:focus {
   align-items: center;
   justify-content: space-between;
   padding: 0 20px;
+  pointer-events: none;
 }
 .category_product_listing_inner .embla__button {
+  pointer-events: auto;
   box-shadow: none;
   z-index: 1;
   border-radius: 50%;
