@@ -2,6 +2,7 @@
 import React, { useEffect } from "react";
 import Link from "next/link";
 import { Container } from "react-bootstrap";
+import { FiArrowRight } from "react-icons/fi";
 import useEmblaCarousel from "embla-carousel-react";
 import {
   NextButton,
@@ -43,11 +44,18 @@ const CategoryListings = () => {
 
   return (
     <Container>
-      <h1>One-Stop Shop for Everything You Need</h1>
+      <div className="storefront_section_head">
+        <h1>One-Stop Shop for Everything You Need</h1>
+        <p className="storefront_section_sub">
+          Explore curated Amazon categories &amp; top finds
+        </p>
+      </div>
       {loading && categoryItems.length === 0 ? (
         <div className="category_listing_loader">
           {[1, 2, 3, 4]?.map((val, i) => (
-            <SkeletonLoader height={250} width={290} key={i} />
+            <div key={i} className="category_skeleton_item">
+              <SkeletonLoader height={230} borderRadius={14} />
+            </div>
           ))}
         </div>
       ) : (
@@ -61,13 +69,21 @@ const CategoryListings = () => {
                       val?.category_slug || ""
                     )}&name=${encodeURIComponent(val?.category_name || "")}`}
                     className="product_detail embla__slide__img"
-                    style={{
-                      display: "block",
-                      textDecoration: "none",
-                      backgroundImage: `url(${val?.imageUrls?.[0]?.url})`,
-                    }}
                   >
-                    <div className="caregory_name">{val?.category_name}</div>
+                    <div className="category_card_img_wrap">
+                      {val?.imageUrls?.[0]?.url && (
+                        <img
+                          src={val.imageUrls[0].url}
+                          alt={val?.category_name || "Category"}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      )}
+                    </div>
+                    <div className="caregory_name">
+                      <span>{val?.category_name}</span>
+                      <FiArrowRight size={15} />
+                    </div>
                   </Link>
                 </div>
               ))}

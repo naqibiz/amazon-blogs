@@ -28,20 +28,33 @@ const LatestProducts = () => {
 
   return (
     <Container>
-      <h1>Our Newest Obsessions Have Arrived</h1>
+      <div className="storefront_section_head">
+        <h1>Our Newest Obsessions Have Arrived</h1>
+        <p className="storefront_section_sub">
+          Trending &amp; popular Amazon products picked for you
+        </p>
+      </div>
       <div className="latest_products_inner">
-        <Row>
+        <Row className="g-4">
           {loading && productItems.length === 0
             ? [1, 2, 3, 4].map((val) => (
-                <Col lg={3} key={val}>
-                  <SkeletonLoader height={170} />
-                  <div className="content_loader">
-                    <SkeletonLoader height={260} />
+                <Col key={val} xs={12} sm={6} md={4} lg={3}>
+                  <div className="product_skeleton_card">
+                    <SkeletonLoader height={190} borderRadius={10} />
+                    <div className="content_loader" style={{ marginTop: "12px" }}>
+                      <SkeletonLoader height={18} />
+                      <div style={{ marginTop: "8px" }}>
+                        <SkeletonLoader height={14} />
+                      </div>
+                      <div style={{ marginTop: "14px" }}>
+                        <SkeletonLoader height={28} width={110} />
+                      </div>
+                    </div>
                   </div>
                 </Col>
               ))
             : productItems.map((val, i) => (
-                <Col lg={3} key={i}>
+                <Col key={val?.id || i} xs={12} sm={6} md={4} lg={3}>
                   <ProductCategoryBox data={val} />
                 </Col>
               ))}

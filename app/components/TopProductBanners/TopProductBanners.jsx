@@ -14,12 +14,23 @@ const TopProductBanners = () => {
   const [loader, setLoader] = useState(false);
   const [bannerItems, setBannerItems] = useState([]);
   const [isFetched, setIsFetched] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const options = { loop: true };
   const [emblaRef, emblaApi] = useEmblaCarousel(options, [
     Autoplay({ playOnInit: true, delay: 5000 }),
   ]);
 
-  console.log(bannerItems[0]?.imageUrls, "bannerItems---bannerItems");
+  useEffect(() => {
+    if (!emblaApi) return;
+    const onSelect = () => setSelectedIndex(emblaApi.selectedScrollSnap());
+    onSelect();
+    emblaApi.on("select", onSelect);
+    emblaApi.on("reInit", onSelect);
+    return () => {
+      emblaApi.off("select", onSelect);
+      emblaApi.off("reInit", onSelect);
+    };
+  }, [emblaApi]);
 
   const {
     prevBtnDisabled,
@@ -90,18 +101,35 @@ const TopProductBanners = () => {
         {loader ? (
           <></>
         ) : (
-          <div className="embla__controls">
-            <div className="embla__buttons">
-              <PrevButton
-                onClick={onPrevButtonClick}
-                disabled={prevBtnDisabled}
-              />
-              <NextButton
-                onClick={onNextButtonClick}
-                disabled={nextBtnDisabled}
-              />
+          <>
+            <div className="embla__controls">
+              <div className="embla__buttons">
+                <PrevButton
+                  onClick={onPrevButtonClick}
+                  disabled={prevBtnDisabled}
+                />
+                <NextButton
+                  onClick={onNextButtonClick}
+                  disabled={nextBtnDisabled}
+                />
+              </div>
             </div>
-          </div>
+            {bannerItems[0]?.imageUrls?.length > 1 && (
+              <div className="hero_slider_dots">
+                {bannerItems[0].imageUrls.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    aria-label={`Slide ${idx + 1}`}
+                    className={`hero_slider_dot ${
+                      selectedIndex === idx ? "active" : ""
+                    }`}
+                    onClick={() => emblaApi?.scrollTo(idx)}
+                  />
+                ))}
+              </div>
+            )}
+          </>
         )}
       </section>
     </>

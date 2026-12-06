@@ -20,21 +20,25 @@ const SearchProducts = ({ searchTerm, setSearchTerm }) => {
   }, [dispatch, lastFetched, allProducts.length]);
 
   const products = useMemo(() => {
-    if (!searchTerm || searchTerm.trim().length <= 2) {
+    if (!searchTerm || searchTerm.trim().length < 2) {
       return [];
     }
 
-    const term = searchTerm.toLowerCase();
+    const term = searchTerm.trim().toLowerCase();
     return allProducts.filter((product) => {
       const title = product?.product_title?.toLowerCase() || "";
       const number =
         product?.product_number_sin?.toString().toLowerCase() || "";
       const category = product?.category?.toLowerCase() || "";
+      const tags = Array.isArray(product?.tags)
+        ? product.tags.join(" ").toLowerCase()
+        : "";
 
       return (
         title.includes(term) ||
         number.includes(term) ||
-        category.includes(term)
+        category.includes(term) ||
+        tags.includes(term)
       );
     });
   }, [searchTerm, allProducts]);
