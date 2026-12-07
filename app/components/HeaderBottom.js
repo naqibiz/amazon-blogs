@@ -2,21 +2,24 @@ import React from "react";
 import SkeletonLoader from "./SkeletonLoader/SkeletonLoader";
 import Link from "next/link";
 
-const HeaderBottom = ({ navigationItems, loading }) => {
+const HeaderBottom = ({ navigationItems = [], loading }) => {
   return (
     <div className="navigation_items">
       <nav>
         <ul>
           {loading ? (
-            [1, 2, 3, 4, 5].map((val) => (
-              <li key={val}>
-                <SkeletonLoader height={20} width={70} />
+            [1, 2, 3, 4].map((val) => (
+              <li key={`sk-${val}`}>
+                <SkeletonLoader height={20} width={82} borderRadius={6} />
               </li>
             ))
-          ) : navigationItems.length > 0 ? (
-            navigationItems.map((nav, i) => (
-              <>
-                <li key={i}>
+          ) : (
+            <>
+              <li>
+                <Link href="/products">All Products</Link>
+              </li>
+              {navigationItems.map((nav, i) => (
+                <li key={nav?.id || i}>
                   <Link
                     href={{
                       pathname: "/product-category",
@@ -29,10 +32,8 @@ const HeaderBottom = ({ navigationItems, loading }) => {
                     {nav.nav_name}
                   </Link>
                 </li>
-              </>
-            ))
-          ) : (
-            <></>
+              ))}
+            </>
           )}
         </ul>
       </nav>

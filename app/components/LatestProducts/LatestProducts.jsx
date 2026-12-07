@@ -36,7 +36,7 @@ const LatestProducts = () => {
       </div>
       <div className="latest_products_inner">
         <Row className="g-4">
-          {loading && productItems.length === 0
+          {(loading || !lastFetched) && items.length === 0
             ? [1, 2, 3, 4].map((val) => (
                 <Col key={val} xs={12} sm={6} md={4} lg={3}>
                   <div className="product_skeleton_card">

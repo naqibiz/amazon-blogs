@@ -4,7 +4,7 @@ import React from "react";
 import { Container } from "react-bootstrap";
 import { FiChevronRight, FiHome } from "react-icons/fi";
 
-const HeadContent = ({ data, title }) => {
+const HeadContent = ({ data, title, breadcrumbLabel = "Category" }) => {
   const heading = data?.name || title || "Products";
 
   return (
@@ -16,7 +16,7 @@ const HeadContent = ({ data, title }) => {
               <FiHome size={13} /> Home
             </Link>
             <FiChevronRight size={13} />
-            <span>Category</span>
+            <span>{breadcrumbLabel}</span>
             <FiChevronRight size={13} />
             <span className="head_breadcrumb_current">{heading}</span>
           </nav>

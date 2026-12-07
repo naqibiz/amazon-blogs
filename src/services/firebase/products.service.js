@@ -91,6 +91,7 @@ export async function addProduct(products) {
       tags,
       categoryType,
       createdAt: Timestamp.now(),
+      lastSyncedAt: Timestamp.now(),
     });
 
     toast.success("Product added successfully", toastStyle);
@@ -110,6 +111,9 @@ export async function getProducts() {
       id: doc.id,
       ...doc.data(),
       createdAt: doc.data().createdAt ? doc.data().createdAt.toDate() : null,
+      lastSyncedAt: doc.data().lastSyncedAt
+        ? doc.data().lastSyncedAt.toDate()
+        : null,
     }));
     return productItems;
   } catch (error) {
@@ -164,6 +168,21 @@ export async function updateProduct(
   } catch (error) {
     console.error("Error updating product:", error);
     toast.error("Failed to update product", toastStyle);
+    return { success: false, error: error.message };
+  }
+}
+
+// UPDATE PRICE SYNC FIELDS
+export async function updateProductPriceOnly(productId, priceFields) {
+  try {
+    const productRef = doc(db, "products", productId);
+    await updateDoc(productRef, {
+      ...priceFields,
+      lastSyncedAt: Timestamp.now(),
+    });
+    return { success: true };
+  } catch (error) {
+    console.error("Error syncing product price:", error);
     return { success: false, error: error.message };
   }
 }

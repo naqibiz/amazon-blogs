@@ -46,7 +46,8 @@ const Header = () => {
 
   useEffect(() => {
     const onScroll = () => {
-      setIsSticky(window.scrollY > 75);
+      const next = window.scrollY > 75;
+      setIsSticky((prev) => (prev === next ? prev : next));
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -63,6 +64,7 @@ const Header = () => {
         open={isOpen}
         onClose={handleCategoryDrawer}
         direction="left"
+        zIndex={1200}
         className="category_menu_drawer"
       >
         <AllCategoryDrawer
@@ -88,7 +90,8 @@ const Header = () => {
                   onClick={handleCategoryDrawer}
                   aria-label="Open categories menu"
                 >
-                  <CgMenu color="#fff" size={24} />
+                  <CgMenu color="#fff" size={17} />
+                  <span>All</span>
                 </button>
                 <Link
                   href="/"
@@ -103,7 +106,7 @@ const Header = () => {
               <Container>
                 <HeaderBottom
                   navigationItems={navigationMostPopular}
-                  loading={loading}
+                  loading={loading || (!lastFetched && navigationItems.length === 0)}
                 />
               </Container>
             </div>

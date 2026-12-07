@@ -16,8 +16,14 @@ const ProductCategoryBox = ({ data }) => {
       Math.round(((originalPrice - currentPrice) / originalPrice) * 100)
     : 0;
 
+  const priceStr =
+    data?.product_price !== undefined && data?.product_price !== null
+      ? String(data.product_price)
+      : "0";
+  const [wholePart, decimalPart] = priceStr.split(".");
+
   return (
-    <div className="latest_product_grid">
+    <div className="latest_product_grid amazon_product_card">
       <Link
         href={{
           pathname: "/single-product",
@@ -27,17 +33,9 @@ const ProductCategoryBox = ({ data }) => {
           },
         }}
       >
-        <div className="product_image">
-          {discountPercent > 0 ? (
-            <span className="product_card_corner_badge discount">
-              -{discountPercent}% OFF
-            </span>
-          ) : (
-            data?.product_type === "Most Popular" && (
-              <span className="product_card_corner_badge popular">
-                Popular Pick
-              </span>
-            )
+        <div className="product_image amazon_image_stage">
+          {data?.product_type === "Most Popular" && (
+            <span className="amazon_bestseller_ribbon">Popular Pick</span>
           )}
           <img
             src={data?.imageUrls?.[0]?.url}
@@ -63,15 +61,21 @@ const ProductCategoryBox = ({ data }) => {
               )}
               <span className="product_price_inline">
                 <span className="currency_symbol">$</span>
-                {data?.product_price}
+                <span className="price_whole">{wholePart}</span>
+                {decimalPart && (
+                  <span className="price_cents">{decimalPart}</span>
+                )}
               </span>
               {hasDiscount && (
-                <del className="product_list_price_del">
-                  ${data?.product_original_price}
-                </del>
+                <span className="amazon_list_price_wrap">
+                  List:{" "}
+                  <del className="product_list_price_del">
+                    ${data?.product_original_price}
+                  </del>
+                </span>
               )}
             </div>
-            <span className="product_card_cta_btn">
+            <span className="amazon_pill_cta_btn">
               View Deal &amp; Specs <FiArrowRight size={14} />
             </span>
           </div>

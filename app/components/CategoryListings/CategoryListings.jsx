@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Container } from "react-bootstrap";
 import { FiArrowRight } from "react-icons/fi";
@@ -17,13 +17,15 @@ import { fetchCategories } from "@/store/slices/categorySlice";
 
 const CategoryListings = () => {
   const router = useRouter();
-  const options = { loop: true };
   const dispatch = useAppDispatch();
   const {
     items: categoryItems,
     isLoading: loading,
     lastFetched,
   } = useAppSelector((state) => state.categories);
+  const [canSlide, setCanSlide] = useState(false);
+
+  const options = { loop: categoryItems.length > 4 };
 
   const [emblaRef, emblaApi] = useEmblaCarousel(options, [
     Autoplay({ playOnInit: true, delay: 5000 }),
@@ -35,6 +37,20 @@ const CategoryListings = () => {
     onPrevButtonClick,
     onNextButtonClick,
   } = usePrevNextButtons(emblaApi);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    const updateCanSlide = () => {
+      setCanSlide(emblaApi.scrollSnapList().length > 1);
+    };
+    updateCanSlide();
+    emblaApi.on("reInit", updateCanSlide);
+    emblaApi.on("resize", updateCanSlide);
+    return () => {
+      emblaApi.off("reInit", updateCanSlide);
+      emblaApi.off("resize", updateCanSlide);
+    };
+  }, [emblaApi, categoryItems.length]);
 
   useEffect(() => {
     if (!lastFetched && categoryItems.length === 0) {
@@ -50,7 +66,7 @@ const CategoryListings = () => {
           Explore curated Amazon categories &amp; top finds
         </p>
       </div>
-      {loading && categoryItems.length === 0 ? (
+      {((loading || !lastFetched) && categoryItems.length === 0) ? (
         <div className="category_listing_loader">
           {[1, 2, 3, 4]?.map((val, i) => (
             <div key={i} className="category_skeleton_item">
@@ -90,18 +106,20 @@ const CategoryListings = () => {
             </div>
           </div>
 
-          <div className="embla__controls">
-            <div className="embla__buttons">
-              <PrevButton
-                onClick={onPrevButtonClick}
-                disabled={prevBtnDisabled}
-              />
-              <NextButton
-                onClick={onNextButtonClick}
-                disabled={nextBtnDisabled}
-              />
+          {canSlide && (
+            <div className="embla__controls">
+              <div className="embla__buttons">
+                <PrevButton
+                  onClick={onPrevButtonClick}
+                  disabled={prevBtnDisabled}
+                />
+                <NextButton
+                  onClick={onNextButtonClick}
+                  disabled={nextBtnDisabled}
+                />
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
     </Container>

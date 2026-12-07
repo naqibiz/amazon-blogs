@@ -11,7 +11,7 @@ import { getBannerSetting } from "@/app/database/firebaseConfig";
 import SkeletonLoader from "../SkeletonLoader/SkeletonLoader";
 
 const TopProductBanners = () => {
-  const [loader, setLoader] = useState(false);
+  const [loader, setLoader] = useState(true);
   const [bannerItems, setBannerItems] = useState([]);
   const [isFetched, setIsFetched] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);

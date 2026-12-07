@@ -1,7 +1,12 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
 import PanelHead from "../../PanelHead/PanelHead";
-import { deleteProduct, getProducts, getCategoryCollections } from "@/app/database/firebaseConfig";
+import {
+  deleteProduct,
+  getProducts,
+  getCategoryCollections,
+  updateProductPriceOnly,
+} from "@/app/database/firebaseConfig";
 import DataTable from "../../DataTable/DataTable";
 import NotFound from "../../NotFound/NotFound";
 import PageLoader from "../../PageLoader/PageLoader";
@@ -11,7 +16,11 @@ import Button from "../../Button/Button";
 import { useAppDispatch, useAppSelector } from "@/src/store/hooks";
 import { fetchProducts } from "@/src/store/slices/productSlice";
 import { invalidateDashboardCache } from "@/src/store/slices/dashboardSlice";
-import { FiSearch, FiShoppingBag, FiTag, FiPlus, FiFilter } from "react-icons/fi";
+import {
+  FiSearch,
+  FiPlus,
+  FiRefreshCw,
+} from "react-icons/fi";
 import { toast } from "react-toastify";
 import { toastStyle } from "@/app/_method/utils";
 import Link from "next/link";
@@ -29,6 +38,9 @@ const ProductList = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState("ALL");
   const [typeFilter, setTypeFilter] = useState("ALL");
+  const [syncingId, setSyncingId] = useState("");
+  const [showSyncAllModal, setShowSyncAllModal] = useState(false);
+  const [syncingAll, setSyncingAll] = useState(false);
   const router = useRouter();
 
   // Sync with Redux or fetch
@@ -133,14 +145,180 @@ const ProductList = () => {
     { key: "action", label: "Action" },
   ];
 
-  const formattedProductList = filteredProducts.map((item) => ({
-    ...item,
-    product_price: item.product_price ? `$${item.product_price}` : "N/A",
-    createdAt: item.createdAt ? new Date(item.createdAt).toLocaleDateString() : "N/A",
-  }));
+  const amazonProducts = useMemo(() => {
+    return productItems.filter((item) =>
+      /^[A-Z0-9]{10}$/i.test(item?.product_number_sin || "")
+    );
+  }, [productItems]);
+
+  const syncSingleProduct = async (item, silent = false) => {
+    const asin = item?.product_number_sin;
+    if (!asin) return { updated: false };
+
+    setSyncingId(item.id);
+    try {
+      const response = await fetch(
+        `/api/amazon/product?asin=${encodeURIComponent(asin)}`
+      );
+      const resData = await response.json();
+      if (!response.ok || !resData?.success) {
+        if (!silent) {
+          toast.error(resData?.error || "Failed to sync Amazon price.", toastStyle);
+        }
+        return { updated: false };
+      }
+
+      const live = resData.product;
+      const changed =
+        String(live.product_price || "") !== String(item.product_price || "") ||
+        String(live.product_original_price || "") !==
+          String(item.product_original_price || "") ||
+        String(live.discount_percentage || "") !==
+          String(item.discount_percentage || "");
+
+      await updateProductPriceOnly(item.id, {
+        product_price: live.product_price || item.product_price,
+        product_original_price: live.product_original_price || "",
+        discount_percentage: live.discount_percentage || "",
+      });
+
+      setProductItems((prev) =>
+        prev.map((p) =>
+          p.id === item.id
+            ? {
+                ...p,
+                product_price: live.product_price || p.product_price,
+                product_original_price: live.product_original_price || "",
+                discount_percentage: live.discount_percentage || "",
+                lastSyncedAt: new Date(),
+              }
+            : p
+        )
+      );
+
+      if (!silent) {
+        if (changed) {
+          toast.success(
+            `Updated ${item.product_title?.slice(0, 28)}... to $${live.product_price}`,
+            toastStyle
+          );
+        } else {
+          toast.info("Price is already up to date.", toastStyle);
+        }
+        dispatch(fetchProducts());
+        dispatch(invalidateDashboardCache());
+      }
+
+      return { updated: changed };
+    } catch (err) {
+      console.error("Sync price error:", err);
+      if (!silent) {
+        toast.error("Failed to sync price from Amazon.", toastStyle);
+      }
+      return { updated: false };
+    } finally {
+      setSyncingId("");
+    }
+  };
+
+  const handleSyncAll = async () => {
+    if (amazonProducts.length === 0) {
+      setShowSyncAllModal(false);
+      return;
+    }
+    setSyncingAll(true);
+    let updatedCount = 0;
+    for (const item of amazonProducts) {
+      const res = await syncSingleProduct(item, true);
+      if (res.updated) updatedCount += 1;
+    }
+    dispatch(fetchProducts());
+    dispatch(invalidateDashboardCache());
+    setSyncingAll(false);
+    setShowSyncAllModal(false);
+    toast.success(
+      `Synced ${amazonProducts.length} products (${updatedCount} price${
+        updatedCount === 1 ? "" : "s"
+      } updated).`,
+      toastStyle
+    );
+  };
+
+  const formattedProductList = filteredProducts.map((item) => {
+    const isAmazon = /^[A-Z0-9]{10}$/i.test(item?.product_number_sin || "");
+    const syncedTime = item?.lastSyncedAt
+      ? new Date(item.lastSyncedAt).getTime()
+      : 0;
+    const isStale =
+      isAmazon && (!syncedTime || Date.now() - syncedTime > 24 * 60 * 60 * 1000);
+
+    return {
+      ...item,
+      product_price: (
+        <div className="admin_price_cell">
+          <span>{item.product_price ? `$${item.product_price}` : "N/A"}</span>
+          {item.discount_percentage && (
+            <span className="admin_discount_pill">
+              -{item.discount_percentage}%
+            </span>
+          )}
+          {isStale && (
+            <span className="admin_stale_pill" title="Not synced in last 24h">
+              Needs Check
+            </span>
+          )}
+        </div>
+      ),
+      createdAt: item.createdAt
+        ? new Date(item.createdAt).toLocaleDateString()
+        : "N/A",
+    };
+  });
 
   return (
     <>
+      <Modal
+        show={showSyncAllModal}
+        onHide={() => !syncingAll && setShowSyncAllModal(false)}
+        backdrop="static"
+        keyboard={false}
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title style={{ fontSize: "17px", fontWeight: "700", color: "#0f172a" }}>
+            Sync All Amazon Prices
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body style={{ fontSize: "14px", color: "#475569", lineHeight: "1.6" }}>
+          This will check live prices for{" "}
+          <strong style={{ color: "#0f172a" }}>
+            {amazonProducts.length} Amazon product
+            {amazonProducts.length === 1 ? "" : "s"}
+          </strong>{" "}
+          and use{" "}
+          <strong style={{ color: "#d97706" }}>
+            {amazonProducts.length} RapidAPI request
+            {amazonProducts.length === 1 ? "" : "s"}
+          </strong>
+          . Continue?
+        </Modal.Body>
+        <Modal.Footer style={{ borderTop: "1px solid #f1f5f9" }}>
+          <div className="modal_footer_buttons">
+            <Button
+              btnTitle="Cancel"
+              disabled={syncingAll}
+              onClick={() => setShowSyncAllModal(false)}
+            />
+            <Button
+              btnTitle="Yes, Sync All"
+              loadingText="Syncing..."
+              onClick={handleSyncAll}
+              isLoading={syncingAll}
+            />
+          </div>
+        </Modal.Footer>
+      </Modal>
+
       <Modal
         show={showDelete}
         onHide={handleDeleteClose}
@@ -234,6 +412,17 @@ const ProductList = () => {
                 </button>
               </div>
 
+              {amazonProducts.length > 0 && (
+                <button
+                  type="button"
+                  className="admin_sync_all_btn"
+                  onClick={() => setShowSyncAllModal(true)}
+                  disabled={syncingAll}
+                >
+                  <FiRefreshCw size={14} /> Sync All Prices ({amazonProducts.length})
+                </button>
+              )}
+
               <Link
                 href="/panel/products/add-new-product"
                 className="admin_quick_add_btn"
@@ -263,6 +452,8 @@ const ProductList = () => {
                 rowsPerPage={10}
                 onEdit={handleUpdate}
                 onDelete={handleDelete}
+                onSync={syncSingleProduct}
+                syncingId={syncingId}
               />
             )}
           </div>

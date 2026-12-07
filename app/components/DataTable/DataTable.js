@@ -10,6 +10,8 @@ const DataTable = ({
   onEdit,
   onDelete,
   onValidity,
+  onSync,
+  syncingId,
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -61,6 +63,19 @@ const DataTable = ({
                     >
                       {column.key === "action" ? (
                         <div className="data_table_crud_action">
+                          {onSync &&
+                            /^[A-Z0-9]{10}$/i.test(
+                              item?.product_number_sin || ""
+                            ) && (
+                              <button
+                                onClick={() => onSync(item)}
+                                disabled={syncingId === item.id}
+                                className="sync_action action"
+                                title="Sync live price from Amazon (1 API request)"
+                              >
+                                {syncingId === item.id ? "Syncing..." : "Sync"}
+                              </button>
+                            )}
                           <button
                             onClick={() => onEdit(item.id)}
                             className="edit_action action"

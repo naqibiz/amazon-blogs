@@ -208,6 +208,10 @@ const SingleProductDetail = ({ data }) => {
                               <del>${ProductData?.product_original_price}</del>
                             </p>
                           )}
+                          <p className="single_product_price_note">
+                            Price &amp; availability are subject to change on
+                            Amazon.
+                          </p>
                         </div>
                       );
                     })()}
