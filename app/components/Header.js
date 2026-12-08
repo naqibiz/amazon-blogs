@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import HeaderTop from "./HeaderTop";
 import HeaderBottom from "./HeaderBottom";
 import { Container } from "react-bootstrap";
@@ -17,6 +17,7 @@ import { fetchCategories } from "@/store/slices/categorySlice";
 
 const Header = () => {
   const dispatch = useAppDispatch();
+  const headerTopRef = useRef(null);
   const [isSticky, setIsSticky] = useState(false);
   const {
     items: navigationItems,
@@ -46,7 +47,8 @@ const Header = () => {
 
   useEffect(() => {
     const onScroll = () => {
-      const next = window.scrollY > 75;
+      const threshold = headerTopRef.current?.offsetHeight || 68;
+      const next = window.scrollY >= threshold;
       setIsSticky((prev) => (prev === next ? prev : next));
     };
     onScroll();
@@ -75,10 +77,10 @@ const Header = () => {
       </Drawer>
       <header className="header_warpper">
         <div>
-          <div className="header_top">
-            <Container>
+          <div className="header_top" ref={headerTopRef}>
+            <div className="header_top_inner">
               <HeaderTop />
-            </Container>
+            </div>
           </div>
           {isSticky && <div className="header_bottom_spacer" />}
           <div className={`header_bottom ${isSticky ? "sticky_nav" : ""}`}>

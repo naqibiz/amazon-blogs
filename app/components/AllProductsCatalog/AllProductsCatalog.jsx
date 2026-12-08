@@ -26,6 +26,18 @@ const AllProductsCatalog = () => {
   const [sortBy, setSortBy] = useState("newest");
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const sortParam = params.get("sort");
+    if (
+      sortParam &&
+      ["newest", "price_asc", "price_desc", "discount_desc"].includes(sortParam)
+    ) {
+      setSortBy(sortParam);
+    }
+  }, []);
+
+  useEffect(() => {
     if (!productsLastFetched && allProducts.length === 0) {
       dispatch(fetchProducts());
     }

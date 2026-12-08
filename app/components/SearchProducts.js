@@ -5,7 +5,11 @@ import { FiArrowRight, FiSearch } from "react-icons/fi";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchProducts } from "@/store/slices/productSlice";
 
-const SearchProducts = ({ searchTerm, setSearchTerm }) => {
+const SearchProducts = ({
+  searchTerm,
+  setSearchTerm,
+  selectedCategorySlug = "ALL",
+}) => {
   const dispatch = useAppDispatch();
   const {
     items: allProducts,
@@ -39,6 +43,14 @@ const SearchProducts = ({ searchTerm, setSearchTerm }) => {
 
     const term = searchTerm.trim().toLowerCase();
     return allProducts.filter((product) => {
+      if (
+        selectedCategorySlug &&
+        selectedCategorySlug !== "ALL" &&
+        product?.categoryType !== selectedCategorySlug
+      ) {
+        return false;
+      }
+
       const title = product?.product_title?.toLowerCase() || "";
       const number =
         product?.product_number_sin?.toString().toLowerCase() || "";
@@ -54,7 +66,7 @@ const SearchProducts = ({ searchTerm, setSearchTerm }) => {
         tags.includes(term)
       );
     });
-  }, [searchTerm, allProducts]);
+  }, [searchTerm, allProducts, selectedCategorySlug]);
 
   const showLoading = isSearching || (loading && allProducts.length === 0);
 
