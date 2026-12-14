@@ -61,9 +61,9 @@ const CategoryListings = () => {
   return (
     <Container>
       <div className="storefront_section_head">
-        <h1>One-Stop Shop for Everything You Need</h1>
+        <h1>Shop by Category</h1>
         <p className="storefront_section_sub">
-          Explore curated Amazon categories &amp; top finds
+          Browse curated product categories for your everyday needs
         </p>
       </div>
       {((loading || !lastFetched) && categoryItems.length === 0) ? (

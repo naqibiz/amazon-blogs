@@ -76,7 +76,7 @@ const ProductCategoryBox = ({ data }) => {
               )}
             </div>
             <span className="amazon_pill_cta_btn">
-              View Deal &amp; Specs <FiArrowRight size={14} />
+              View Details <FiArrowRight size={14} />
             </span>
           </div>
         </div>

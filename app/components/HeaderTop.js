@@ -165,16 +165,16 @@ const HeaderTop = () => {
           </button>
         ) : (
           <div className="amazon_header_actions">
-            <Link href="/products" className="amazon_header_action">
-              <span className="action_sub">Browse</span>
-              <span className="action_main">All Products</span>
-            </Link>
             <Link
               href="/products?sort=discount_desc"
               className="amazon_header_action"
             >
               <span className="action_sub">Trending</span>
               <span className="action_main">Top Deals</span>
+            </Link>
+            <Link href="/contact-us" className="amazon_header_action">
+              <span className="action_sub">Need Help?</span>
+              <span className="action_main">Contact Us</span>
             </Link>
           </div>
         )}

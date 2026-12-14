@@ -112,7 +112,8 @@ const Footer = () => {
                   Stay Updated on Deals
                 </h4>
                 <p className="amazon_newsletter_sub">
-                  Get notified on top Amazon price drops &amp; curated finds.
+                  Get notified on top price drops, new arrivals &amp; curated
+                  finds.
                 </p>
                 <div className="footer_subscribe">
                   <Subscribe />
