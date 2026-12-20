@@ -111,6 +111,21 @@ const Header = () => {
                   loading={loading || (!lastFetched && navigationItems.length === 0)}
                 />
               </Container>
+              <div
+                className={`sticky_header_actions ${isSticky ? "visible" : ""}`}
+              >
+                <Link
+                  href="/products?sort=discount_desc"
+                  className="amazon_header_action"
+                >
+                  <span className="action_sub">Trending</span>
+                  <span className="action_main">Top Deals</span>
+                </Link>
+                <Link href="/contact-us" className="amazon_header_action">
+                  <span className="action_sub">Need Help?</span>
+                  <span className="action_main">Contact Us</span>
+                </Link>
+              </div>
             </div>
           </div>
         </div>

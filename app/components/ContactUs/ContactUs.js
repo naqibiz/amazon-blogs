@@ -83,7 +83,7 @@ const ContactUs = () => {
 
   return (
     <div className="contact_us_Page">
-      <HeadContent title="Contact Us" />
+      <HeadContent title="Contact Us" breadcrumbLabel="Support" />
       <Container>
         <Row>
           <Col md={6}>
