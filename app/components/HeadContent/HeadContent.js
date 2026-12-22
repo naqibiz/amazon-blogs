@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import React from "react";
+import React, { useEffect } from "react";
 import { Container } from "react-bootstrap";
 import {
   FiChevronRight,
@@ -8,6 +8,9 @@ import {
   FiHome,
   FiTag,
 } from "react-icons/fi";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { fetchCategories } from "@/store/slices/categorySlice";
+import { formatCategorySlug } from "@/utils/productUrl";
 
 const HeadContent = ({
   data,
@@ -15,7 +18,33 @@ const HeadContent = ({
   subtitle,
   breadcrumbLabel = "Category",
 }) => {
-  const heading = data?.name || title || "Products";
+  const dispatch = useAppDispatch();
+  const { items: categoryItems, lastFetched } = useAppSelector(
+    (state) => state.categories
+  );
+
+  useEffect(() => {
+    if (
+      data?.category &&
+      !data?.name &&
+      !lastFetched &&
+      categoryItems.length === 0
+    ) {
+      dispatch(fetchCategories());
+    }
+  }, [data?.category, data?.name, lastFetched, categoryItems.length, dispatch]);
+
+  const matchedCategory = data?.category
+    ? categoryItems?.find((c) => c?.category_slug === data.category)
+    : null;
+
+  const heading =
+    data?.name ||
+    matchedCategory?.category_name ||
+    (data?.category ? formatCategorySlug(data.category) : "") ||
+    title ||
+    "Products";
+
   const isSupport = breadcrumbLabel === "Support";
   const isCatalog = breadcrumbLabel === "Catalog";
 

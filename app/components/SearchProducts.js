@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FiArrowRight, FiSearch } from "react-icons/fi";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchProducts } from "@/store/slices/productSlice";
+import { getProductPath } from "@/utils/productUrl";
 
 const SearchProducts = ({
   searchTerm,
@@ -98,15 +99,7 @@ const SearchProducts = ({
                   const hasDiscount = Number(val?.product_discount) > 0;
                   return (
                     <li key={val?.id || i} onClick={() => setSearchTerm("")}>
-                      <Link
-                        href={{
-                          pathname: "/single-product",
-                          query: {
-                            id: val?.id,
-                            type: val?.categoryType,
-                          },
-                        }}
-                      >
+                      <Link href={getProductPath(val)}>
                         <div className="search_product_grid_main">
                           <div className="search_product_image">
                             <img

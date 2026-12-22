@@ -14,6 +14,7 @@ import SkeletonLoader from "../SkeletonLoader/SkeletonLoader";
 import { useRouter } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchCategories } from "@/store/slices/categorySlice";
+import { getCategoryPath } from "@/utils/productUrl";
 
 const CategoryListings = () => {
   const router = useRouter();
@@ -81,9 +82,7 @@ const CategoryListings = () => {
               {categoryItems?.map((val, index) => (
                 <div className="embla__slide" key={val?.id || index}>
                   <Link
-                    href={`/product-category?category=${encodeURIComponent(
-                      val?.category_slug || ""
-                    )}&name=${encodeURIComponent(val?.category_name || "")}`}
+                    href={getCategoryPath(val?.category_slug)}
                     className="product_detail embla__slide__img"
                   >
                     <div className="category_card_img_wrap">

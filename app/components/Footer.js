@@ -8,6 +8,7 @@ import { FaFacebookSquare } from "react-icons/fa";
 import { SiLinkedin } from "react-icons/si";
 import { IoLogoYoutube } from "react-icons/io";
 import { useAppSelector } from "@/store/hooks";
+import { getCategoryPath } from "@/utils/productUrl";
 
 const Footer = () => {
   const { items: categoryItems } = useAppSelector((state) => state.categories);
@@ -22,9 +23,7 @@ const Footer = () => {
     categoryItems && categoryItems.length > 0
       ? categoryItems.slice(0, 6).map((cat) => ({
           title: cat?.category_name,
-          link: `/product-category?category=${encodeURIComponent(
-            cat?.category_slug || ""
-          )}&name=${encodeURIComponent(cat?.category_name || "")}`,
+          link: getCategoryPath(cat?.category_slug),
         }))
       : [
           { title: "Electronics", link: "/products" },

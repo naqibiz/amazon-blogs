@@ -1,6 +1,7 @@
 import React from "react";
 import SkeletonLoader from "./SkeletonLoader/SkeletonLoader";
 import Link from "next/link";
+import { getCategoryPath } from "@/utils/productUrl";
 
 const HeaderBottom = ({ navigationItems = [], loading }) => {
   return (
@@ -20,15 +21,7 @@ const HeaderBottom = ({ navigationItems = [], loading }) => {
               </li>
               {navigationItems.map((nav, i) => (
                 <li key={nav?.id || i}>
-                  <Link
-                    href={{
-                      pathname: "/product-category",
-                      query: {
-                        category: nav?.category_type,
-                        name: nav?.category,
-                      },
-                    }}
-                  >
+                  <Link href={getCategoryPath(nav?.category_type)}>
                     {nav.nav_name}
                   </Link>
                 </li>

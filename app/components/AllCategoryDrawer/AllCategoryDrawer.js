@@ -3,6 +3,7 @@ import React, { useMemo, useState } from "react";
 import { RxCross2 } from "react-icons/rx";
 import { FiChevronRight, FiGrid, FiSearch } from "react-icons/fi";
 import Link from "next/link";
+import { getCategoryPath } from "@/utils/productUrl";
 
 const AllCategoryDrawer = ({
   handleCategoryDrawer,
@@ -86,11 +87,7 @@ const AllCategoryDrawer = ({
             {filteredItems.length > 0 ? (
               filteredItems.map((item) => (
                 <li key={item.id} onClick={handleCategoryDrawer}>
-                  <Link
-                    href={`/product-category?category=${encodeURIComponent(
-                      item.slug
-                    )}&name=${encodeURIComponent(item.name)}`}
-                  >
+                  <Link href={getCategoryPath(item.slug)}>
                     <div className="drawer_item_left">
                       {item.image ? (
                         <img

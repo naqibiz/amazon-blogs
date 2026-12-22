@@ -2,6 +2,7 @@
 import Link from "next/link";
 import React from "react";
 import { FiArrowRight } from "react-icons/fi";
+import { getProductPath } from "@/utils/productUrl";
 
 const ProductCategoryBox = ({ data }) => {
   const currentPrice = parseFloat(data?.product_price);
@@ -24,15 +25,7 @@ const ProductCategoryBox = ({ data }) => {
 
   return (
     <div className="latest_product_grid amazon_product_card">
-      <Link
-        href={{
-          pathname: "/single-product",
-          query: {
-            id: data?.id,
-            type: data?.categoryType,
-          },
-        }}
-      >
+      <Link href={getProductPath(data)}>
         <div className="product_image amazon_image_stage">
           {data?.product_type === "Most Popular" && (
             <span className="amazon_bestseller_ribbon">Popular Pick</span>
