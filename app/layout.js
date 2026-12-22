@@ -7,11 +7,33 @@ import ReduxProvider from "@/store/provider";
 
 const rubik = Rubik({ subsets: ["latin"] });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://amazon-blogs.vercel.app";
+
 export const metadata = {
-  title: "itemzfinder",
-  description: "A blog showcasing and promoting various products",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "ItemzFinder — Curated Products, Verified Specs & Top Deals",
+    template: "%s | ItemzFinder",
+  },
+  description:
+    "Explore curated products with verified specifications, key highlights, and live deal savings on ItemzFinder.",
   icons: {
     icon: "/assets/images/favicon.ico",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "ItemzFinder",
+    title: "ItemzFinder — Curated Products, Verified Specs & Top Deals",
+    description:
+      "Explore curated products with verified specifications, key highlights, and live deal savings on ItemzFinder.",
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ItemzFinder — Curated Products, Verified Specs & Top Deals",
+    description:
+      "Explore curated products with verified specifications, key highlights, and live deal savings on ItemzFinder.",
   },
 };
 
@@ -23,15 +45,6 @@ export default function RootLayout({ children }) {
           href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap"
           rel="stylesheet"
         />
-
-        <meta property="og:title" content="itemzfinder" />
-        <meta
-          property="og:description"
-          content="A blog showcasing and promoting various products"
-        />
-        <meta property="og:image" content="/assets/images/dark-logo.svg" />
-        <meta property="og:url" content="https://amazon-blogs.vercel.app/" />
-        <meta property="og:type" content="website" />
       </head>
       <body className={rubik.className}>
         <ReduxProvider>

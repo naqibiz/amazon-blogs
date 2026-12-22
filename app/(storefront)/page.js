@@ -5,6 +5,18 @@ import TrustStrip from "@/app/components/TrustStrip/TrustStrip";
 import TopDealsSection from "@/app/components/TopDealsSection/TopDealsSection";
 import DiscoveryBanner from "@/app/components/DiscoveryBanner/DiscoveryBanner";
 
+export const metadata = {
+  title: "ItemzFinder — Curated Products, Verified Specs & Top Deals",
+  description:
+    "Discover top-rated products, verified specifications, and active price drops curated for smart shoppers on ItemzFinder.",
+  openGraph: {
+    title: "ItemzFinder — Curated Products, Verified Specs & Top Deals",
+    description:
+      "Discover top-rated products, verified specifications, and active price drops curated for smart shoppers on ItemzFinder.",
+    url: "/",
+  },
+};
+
 export default function Home() {
   return (
     <div className="middle_content">
