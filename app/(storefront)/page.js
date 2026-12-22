@@ -10,10 +10,26 @@ export const metadata = {
   description:
     "Discover top-rated products, verified specifications, and active price drops curated for smart shoppers on ItemzFinder.",
   openGraph: {
+    type: "website",
     title: "ItemzFinder — Curated Products, Verified Specs & Top Deals",
     description:
       "Discover top-rated products, verified specifications, and active price drops curated for smart shoppers on ItemzFinder.",
     url: "/",
+    images: [
+      {
+        url: "/api/og?type=home",
+        width: 1200,
+        height: 630,
+        alt: "ItemzFinder — Curated Products, Verified Specs & Top Deals",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ItemzFinder — Curated Products, Verified Specs & Top Deals",
+    description:
+      "Discover top-rated products, verified specifications, and active price drops curated for smart shoppers on ItemzFinder.",
+    images: ["/api/og?type=home"],
   },
 };
 

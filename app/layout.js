@@ -8,7 +8,14 @@ import ReduxProvider from "@/store/provider";
 const rubik = Rubik({ subsets: ["latin"] });
 
 const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://amazon-blogs.vercel.app";
+  process.env.NEXT_PUBLIC_SITE_URL || "https://itemzfinder.vercel.app";
+
+const defaultOgImage = {
+  url: "/api/og?type=home",
+  width: 1200,
+  height: 630,
+  alt: "ItemzFinder — Curated Products, Verified Specs & Top Deals",
+};
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
@@ -28,12 +35,14 @@ export const metadata = {
     description:
       "Explore curated products with verified specifications, key highlights, and live deal savings on ItemzFinder.",
     url: "/",
+    images: [defaultOgImage],
   },
   twitter: {
     card: "summary_large_image",
     title: "ItemzFinder — Curated Products, Verified Specs & Top Deals",
     description:
       "Explore curated products with verified specifications, key highlights, and live deal savings on ItemzFinder.",
+    images: [defaultOgImage.url],
   },
 };
 

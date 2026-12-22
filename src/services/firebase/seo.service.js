@@ -74,20 +74,33 @@ export async function getCategoryForSeo(slug = "") {
 export async function buildProductMetadata({ asin = "", id = "", path = "" }) {
   const product = await getProductForSeo({ asin, id });
   if (!product) {
+    const fallbackOg = "/api/og?type=product";
     return {
       title: "Product Details",
       description:
         "View product specifications, highlights, and live deal pricing on ItemzFinder.",
+      openGraph: {
+        type: "website",
+        title: "Product Details | ItemzFinder",
+        description:
+          "View product specifications, highlights, and live deal pricing on ItemzFinder.",
+        images: [{ url: fallbackOg, width: 1200, height: 630, alt: "ItemzFinder Product" }],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: "Product Details | ItemzFinder",
+        images: [fallbackOg],
+      },
     };
   }
 
   const price = product?.product_price ? `$${product.product_price}` : "";
   const discount =
     Number(product?.discount_percentage) > 0
-      ? ` (-${product.discount_percentage}% OFF)`
+      ? `-${product.discount_percentage}% OFF`
       : "";
   const title = `${product.product_title}${
-    price ? ` — ${price}${discount}` : ""
+    price ? ` — ${price}${discount ? ` (${discount})` : ""}` : ""
   }`;
   const description = (
     product?.product_short_description ||
@@ -95,7 +108,15 @@ export async function buildProductMetadata({ asin = "", id = "", path = "" }) {
     `Explore ${product.product_title} specifications and highlights on ItemzFinder.`
   ).slice(0, 160);
 
-  const imageUrl = product?.imageUrls?.[0]?.url;
+  const imageUrl = product?.imageUrls?.[0]?.url || "";
+  const ogParams = new URLSearchParams({
+    type: "product",
+    title: product.product_title || "",
+  });
+  if (price) ogParams.set("price", price);
+  if (discount) ogParams.set("discount", discount);
+  if (imageUrl) ogParams.set("img", imageUrl);
+  const ogImageUrl = `/api/og?${ogParams.toString()}`;
 
   return {
     title,
@@ -105,22 +126,20 @@ export async function buildProductMetadata({ asin = "", id = "", path = "" }) {
       title: `${title} | ItemzFinder`,
       description,
       ...(path ? { url: path } : {}),
-      ...(imageUrl
-        ? {
-            images: [
-              {
-                url: imageUrl,
-                alt: product.product_title,
-              },
-            ],
-          }
-        : {}),
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: product.product_title,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: `${title} | ItemzFinder`,
       description,
-      ...(imageUrl ? { images: [imageUrl] } : {}),
+      images: [ogImageUrl],
     },
   };
 }
@@ -135,7 +154,13 @@ export async function buildCategoryMetadata({
     name || cat?.category_name || formatCategorySlug(slug) || "Category";
   const title = `${categoryName} — Curated Picks & Deals`;
   const description = `Browse top-rated products, verified specs, and live price drops in ${categoryName} on ItemzFinder.`;
-  const imageUrl = cat?.imageUrls?.[0]?.url;
+
+  const ogParams = new URLSearchParams({
+    type: "category",
+    title: categoryName,
+    subtitle: `Browse curated picks, verified specs & live deals in ${categoryName}.`,
+  });
+  const ogImageUrl = `/api/og?${ogParams.toString()}`;
 
   return {
     title,
@@ -145,22 +170,20 @@ export async function buildCategoryMetadata({
       title: `${title} | ItemzFinder`,
       description,
       ...(path ? { url: path } : {}),
-      ...(imageUrl
-        ? {
-            images: [
-              {
-                url: imageUrl,
-                alt: categoryName,
-              },
-            ],
-          }
-        : {}),
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: `${categoryName} — ItemzFinder`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: `${title} | ItemzFinder`,
       description,
-      ...(imageUrl ? { images: [imageUrl] } : {}),
+      images: [ogImageUrl],
     },
   };
 }

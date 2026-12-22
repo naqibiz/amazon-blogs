@@ -7,10 +7,26 @@ export const metadata = {
   description:
     "Browse the complete ItemzFinder catalog — filter by category, search by ASIN or keyword, and sort by biggest discounts.",
   openGraph: {
+    type: "website",
     title: "All Products & Top Deals | ItemzFinder",
     description:
       "Browse the complete ItemzFinder catalog — filter by category, search by ASIN or keyword, and sort by biggest discounts.",
     url: "/products",
+    images: [
+      {
+        url: "/api/og?type=catalog",
+        width: 1200,
+        height: 630,
+        alt: "All Products & Top Deals | ItemzFinder",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "All Products & Top Deals | ItemzFinder",
+    description:
+      "Browse the complete ItemzFinder catalog — filter by category, search by ASIN or keyword, and sort by biggest discounts.",
+    images: ["/api/og?type=catalog"],
   },
 };
 
