@@ -155,12 +155,7 @@ export async function buildCategoryMetadata({
   const title = `${categoryName} — Curated Picks & Deals`;
   const description = `Browse top-rated products, verified specs, and live price drops in ${categoryName} on ItemzFinder.`;
 
-  const ogParams = new URLSearchParams({
-    type: "category",
-    title: categoryName,
-    subtitle: `Browse curated picks, verified specs & live deals in ${categoryName}.`,
-  });
-  const ogImageUrl = `/api/og?${ogParams.toString()}`;
+  const ogImageUrl = "/api/og?type=category";
 
   return {
     title,
@@ -173,8 +168,8 @@ export async function buildCategoryMetadata({
       images: [
         {
           url: ogImageUrl,
-          width: 1200,
-          height: 630,
+          width: 600,
+          height: 600,
           alt: `${categoryName} — ItemzFinder`,
         },
       ],

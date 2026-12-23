@@ -64,7 +64,7 @@ const HeaderTop = () => {
     <div className="header_top_content">
       <div className="header_logo">
         <Link href={"/"}>
-          <img src="/assets/images/light-logo.svg" alt="itemzfinder" />
+          <img src="/assets/images/site-url-logo.svg" alt="itemzfinder" />
         </Link>
       </div>
       <div className="search-blog">

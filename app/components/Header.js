@@ -100,7 +100,7 @@ const Header = () => {
                   className={`sticky_header_logo ${isSticky ? "visible" : ""}`}
                 >
                   <img
-                    src="/assets/images/light-logo.svg"
+                    src="/assets/images/site-url-logo.svg"
                     alt="ItemzFinder"
                   />
                 </Link>

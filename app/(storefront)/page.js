@@ -6,29 +6,29 @@ import TopDealsSection from "@/app/components/TopDealsSection/TopDealsSection";
 import DiscoveryBanner from "@/app/components/DiscoveryBanner/DiscoveryBanner";
 
 export const metadata = {
-  title: "ItemzFinder — Curated Products, Verified Specs & Top Deals",
+  title: "ItemzFinder. Find Better. Save More.",
   description:
-    "Discover top-rated products, verified specifications, and active price drops curated for smart shoppers on ItemzFinder.",
+    "Discover top-rated products across curated categories with verified specifications, key highlights, and live deal savings on ItemzFinder.",
   openGraph: {
     type: "website",
-    title: "ItemzFinder — Curated Products, Verified Specs & Top Deals",
+    title: "ItemzFinder. Find Better. Save More.",
     description:
-      "Discover top-rated products, verified specifications, and active price drops curated for smart shoppers on ItemzFinder.",
+      "Discover top-rated products across curated categories with verified specifications, key highlights, and live deal savings on ItemzFinder.",
     url: "/",
     images: [
       {
         url: "/api/og?type=home",
-        width: 1200,
-        height: 630,
-        alt: "ItemzFinder — Curated Products, Verified Specs & Top Deals",
+        width: 600,
+        height: 600,
+        alt: "ItemzFinder",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ItemzFinder — Curated Products, Verified Specs & Top Deals",
+    title: "ItemzFinder. Find Better. Save More.",
     description:
-      "Discover top-rated products, verified specifications, and active price drops curated for smart shoppers on ItemzFinder.",
+      "Discover top-rated products across curated categories with verified specifications, key highlights, and live deal savings on ItemzFinder.",
     images: ["/api/og?type=home"],
   },
 };

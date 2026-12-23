@@ -14,8 +14,8 @@ export const metadata = {
     images: [
       {
         url: "/api/og?type=support",
-        width: 1200,
-        height: 630,
+        width: 600,
+        height: 600,
         alt: "Contact Us | ItemzFinder",
       },
     ],

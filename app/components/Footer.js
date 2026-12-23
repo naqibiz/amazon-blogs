@@ -55,7 +55,7 @@ const Footer = () => {
               <div className="amazon_footer_brand">
                 <Link href="/">
                   <img
-                    src="/assets/images/light-logo.svg"
+                    src="/assets/images/site-url-logo.svg"
                     alt="ItemzFinder"
                     className="footer_brand_logo"
                   />
@@ -127,7 +127,7 @@ const Footer = () => {
         <Container>
           <div className="amazon_footer_bottom_inner">
             <Link href="/" className="amazon_footer_mini_logo">
-              <img src="/assets/images/light-logo.svg" alt="ItemzFinder" />
+              <img src="/assets/images/site-url-logo.svg" alt="ItemzFinder" />
             </Link>
             <p className="amazon_footer_copy">
               © {new Date().getFullYear()} ItemzFinder. All rights reserved.
