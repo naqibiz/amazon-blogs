@@ -10,7 +10,7 @@ export async function GET(request) {
   const discount = searchParams.get("discount") || "";
   const img = searchParams.get("img") || "";
 
-  const darkLogoUrl = `${origin}/assets/images/dark-logo.svg`;
+  const darkLogoUrl = `${origin}/assets/images/dark-logo.png`;
   const siteUrlLogo = `${origin}/assets/images/site-url-logo.svg`;
 
   // Product showcase layout: consistent 1200x630 card with contain image + site-url-logo
@@ -195,9 +195,11 @@ export async function GET(request) {
         <img
           src={darkLogoUrl}
           alt="ItemzFinder"
+          width={488}
+          height={125}
           style={{
-            width: "100%",
-            height: "auto",
+            width: "488px",
+            height: "125px",
             objectFit: "contain",
           }}
         />
