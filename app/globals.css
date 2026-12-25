@@ -1400,22 +1400,32 @@ footer.footer_section {
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 .use_navigation_wrapper .header_content .avatar_wrapper {
-  width: 60px;
-  height: 60px;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
   padding: 3px;
   background: linear-gradient(135deg, #f3971b 0%, #3b82f6 100%);
+  box-shadow: 0 6px 18px rgba(243, 151, 27, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.use_navigation_wrapper .header_content .avatar_wrapper img {
+.use_navigation_wrapper .header_content .avatar_wrapper .avatar_inner {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: #1e293b;
+  background: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px;
+  overflow: hidden;
+}
+.use_navigation_wrapper .header_content .avatar_wrapper img {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  padding: 4px;
+  display: block;
 }
 .use_navigation_wrapper .header_content .user_detail {
   display: flex;
@@ -1474,6 +1484,13 @@ footer.footer_section {
   .avatar_wrapper {
   width: 42px;
   height: 42px;
+}
+.admin_panel_body.sidebar_collapsed
+  .use_navigation_wrapper
+  .header_content
+  .avatar_wrapper
+  .avatar_inner {
+  padding: 8px;
 }
 .admin_panel_body.sidebar_collapsed .use_navigation_wrapper .header_content .user_detail,
 .admin_panel_body.sidebar_collapsed .user_navigation_body .nav_section_label,
@@ -6139,4 +6156,114 @@ textarea {
   gap: 8px;
   margin-top: 14px;
   flex-wrap: wrap;
+}
+
+/* ============================================================
+   Modern Admin Dashboard Overview Cards
+   ============================================================ */
+.modern_kpi_card {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 20px;
+  height: 100%;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.modern_kpi_card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+  border-color: rgba(243, 151, 27, 0.35);
+}
+.overview_card_accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--kpi-accent, #f3971b);
+  opacity: 0.85;
+}
+.modern_kpi_card .overview_box_content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  min-height: 0;
+  transition: none;
+}
+.modern_kpi_card .overview_box_content:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: transparent;
+}
+.box_content_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.modern_kpi_card .metric_icon_badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.metric_tag_pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+.modern_kpi_card .metric_info .title {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+}
+.modern_kpi_card .metric_info .count {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.modern_kpi_card .box_content_bottom {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+}
+.modern_kpi_card .metric_link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: #d97706;
+  text-decoration: none;
+  padding-left: 0;
+  transition: color 0.18s ease;
+}
+.modern_kpi_card .metric_link svg {
+  transition: transform 0.18s ease;
+}
+.modern_kpi_card .metric_link:hover {
+  color: #b45309;
+  padding-left: 0;
+}
+.modern_kpi_card .metric_link:hover svg {
+  transform: translateX(4px);
 }

@@ -41,7 +41,12 @@ const UseSidebarNavigation = () => {
     <section className="use_navigation_wrapper">
       <div className="header_content">
         <div className="avatar_wrapper">
-          <img src="/assets/images/if-sidebar-logo.svg" alt="ItemzFinder Logo" />
+          <div className="avatar_inner">
+            <img
+              src="/assets/images/itemzfinder-panel.svg"
+              alt="ItemzFinder Logo"
+            />
+          </div>
         </div>
 
         <div className="user_detail">
