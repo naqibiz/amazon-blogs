@@ -39,6 +39,7 @@ const AddNewCategory = ({ data }) => {
   const [uploadedImages, setUploadedImages] = useState([]);
   const [uploadedFiles, setUploadedFiles] = useState([]);
   const [removedImagesPaths, setRemovedImagesPaths] = useState([]);
+  const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
     setCategorySlug(slugifyCategoryName(form.category_name));
@@ -151,14 +152,28 @@ const AddNewCategory = ({ data }) => {
     fileInputRef.current?.click();
   };
 
-  const handleFileChange = (e) => {
-    const files = Array.from(e.target.files);
-    if (files.length > 0) {
-      setUploadedFiles((prev) => [...prev, ...files]);
-      const newImages = files.map((file) => URL.createObjectURL(file));
-      setUploadedImages((prev) => [...prev, ...newImages]);
+  const addCategoryFiles = (fileList) => {
+    const validFiles = Array.from(fileList || []).filter((file) =>
+      file.type.startsWith("image/")
+    );
+    if (validFiles.length === 0) {
+      toast.warning("Please select a valid image file (PNG, JPG, WebP).", toastStyle);
+      return;
     }
+    setUploadedFiles((prev) => [...prev, ...validFiles]);
+    const newImages = validFiles.map((file) => URL.createObjectURL(file));
+    setUploadedImages((prev) => [...prev, ...newImages]);
+  };
+
+  const handleFileChange = (e) => {
+    addCategoryFiles(e.target.files);
     e.target.value = "";
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+    addCategoryFiles(e.dataTransfer?.files);
   };
 
   const removeImage = (index) => {
@@ -292,8 +307,16 @@ const AddNewCategory = ({ data }) => {
                 </p>
 
                 <div
-                  className="product_image_upload admin_dropzone"
+                  className={`product_image_upload admin_dropzone ${
+                    isDragging ? "is_dragging" : ""
+                  }`}
                   onClick={handleFileUploadClick}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={handleDrop}
                 >
                   <MdOutlineCloudUpload size={50} color="#f3971b" />
                   <p className="info" style={{ fontWeight: "600", color: "#0f172a", marginTop: "10px" }}>

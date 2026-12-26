@@ -17,6 +17,7 @@ import categoryReducer from "./slices/categorySlice";
 import navReducer from "./slices/navSlice";
 import uiReducer from "./slices/uiSlice";
 import dashboardReducer from "./slices/dashboardSlice";
+import bannerReducer from "./slices/bannerSlice";
 
 const createNoopStorage = () => {
   return {
@@ -44,6 +45,7 @@ const rootReducer = combineReducers({
   navigation: navReducer,
   ui: uiReducer,
   dashboard: dashboardReducer,
+  banners: bannerReducer,
 });
 
 const persistConfig = {

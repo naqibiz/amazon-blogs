@@ -7,6 +7,7 @@ import { store, persistor } from "./index";
 import { setNavigations } from "./slices/navSlice";
 import { setCategories } from "./slices/categorySlice";
 import { setProducts } from "./slices/productSlice";
+import { setBanners } from "./slices/bannerSlice";
 
 const serializeTimestamp = (val) => {
   if (!val) return null;
@@ -57,10 +58,28 @@ function RealtimeFirestoreSync() {
       (err) => console.error("Realtime products listener error:", err)
     );
 
+    const unsubBanner = onSnapshot(
+      collection(db, "bannerSetting"),
+      (snapshot) => {
+        const items = snapshot.docs.map((doc) => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            ...data,
+            createdAt: serializeTimestamp(data.createdAt),
+            updatedAt: serializeTimestamp(data.updatedAt),
+          };
+        });
+        store.dispatch(setBanners(items));
+      },
+      (err) => console.error("Realtime banners listener error:", err)
+    );
+
     return () => {
       unsubNav();
       unsubCat();
       unsubProd();
+      unsubBanner();
     };
   }, []);
 
