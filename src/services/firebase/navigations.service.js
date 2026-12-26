@@ -10,19 +10,46 @@ import { toast } from "react-toastify";
 import { toastStyle } from "@/utils/toast";
 import { db } from "./config";
 
+// Sort navigations consistently: legacy items (no createdAt) first, then ascending by order / createdAt
+export function sortNavigationItems(items = []) {
+  return [...items].sort((a, b) => {
+    const aTime =
+      typeof a?.order === "number"
+        ? a.order
+        : typeof a?.createdAt === "number"
+        ? a.createdAt
+        : 0;
+    const bTime =
+      typeof b?.order === "number"
+        ? b.order
+        : typeof b?.createdAt === "number"
+        ? b.createdAt
+        : 0;
+    if (aTime !== bTime) return aTime - bTime;
+    return String(a?.id || "").localeCompare(String(b?.id || ""));
+  });
+}
+
 // ADD NAVIGATION
 export async function addNavigation(navInfo) {
   try {
-    const { nav_name, category, category_type, type } = navInfo;
-    await addDoc(collection(db, "navigations"), {
-      nav_name,
-      category,
-      category_type,
-      type,
-    });
+    const now = Date.now();
+    const payload = {
+      nav_name: navInfo.nav_name || "",
+      link_type: navInfo.link_type || "category",
+      category: navInfo.category || "",
+      category_type: navInfo.category_type || "",
+      categories: Array.isArray(navInfo.categories) ? navInfo.categories : [],
+      page_url: navInfo.page_url || "",
+      type: navInfo.type || "",
+      show_in_header: navInfo.show_in_header !== false,
+      createdAt: now,
+      order: typeof navInfo.order === "number" ? navInfo.order : now,
+    };
+    const docRef = await addDoc(collection(db, "navigations"), payload);
 
     toast.success("Navigation item added successfully", toastStyle);
-    return { success: true };
+    return { success: true, id: docRef.id, item: { id: docRef.id, ...payload } };
   } catch (error) {
     toast.error(error.message, toastStyle);
     return { success: false, error: error.message };
@@ -37,7 +64,7 @@ export async function getNavigationItems() {
       id: doc.id,
       ...doc.data(),
     }));
-    return navigationItems;
+    return sortNavigationItems(navigationItems);
   } catch (error) {
     console.error("Error fetching navigation items:", error);
     toast.error("Failed to fetch navigation items", toastStyle);

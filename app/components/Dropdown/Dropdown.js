@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { TiArrowSortedUp, TiArrowSortedDown } from "react-icons/ti";
+import { FiSearch, FiCheck } from "react-icons/fi";
 
 const Dropdown = ({
   searchable = false,
@@ -54,15 +55,18 @@ const Dropdown = ({
   return (
     <div className="custom_dropdown">
       {label && <label className="input-label form-label">{label}</label>}
-      <div className="dropdown" ref={dropdownRef}>
+      <div className={`dropdown ${isOpen ? "is_open" : ""}`} ref={dropdownRef}>
         <div className="value" onClick={handleToggleDropdown}>
-          <p>{selectedValue ? selectedValue : "Select an option"}</p>
+          <p className={selectedValue ? "has_value" : "placeholder_text"}>
+            {selectedValue ? selectedValue : "Select an option"}
+          </p>
           {isOpen ? <TiArrowSortedUp /> : <TiArrowSortedDown />}
         </div>
         {isOpen && (
           <div className="dropdown_main">
             {searchable && (
               <div className="search_input_dropdown">
+                <FiSearch size={14} className="dropdown_search_icon" />
                 <input
                   type="text"
                   value={searchTerm}
@@ -73,13 +77,21 @@ const Dropdown = ({
             )}
             <ul>
               {filteredOptions.length > 0 ? (
-                filteredOptions.map((option, index) => (
-                  <li key={index} onClick={() => handleSelectOption(option)}>
-                    {option[displayKey]}
-                  </li>
-                ))
+                filteredOptions.map((option, index) => {
+                  const isSelected = option[displayKey] === selectedValue;
+                  return (
+                    <li
+                      key={index}
+                      className={isSelected ? "selected" : ""}
+                      onClick={() => handleSelectOption(option)}
+                    >
+                      <span>{option[displayKey]}</span>
+                      {isSelected && <FiCheck size={14} />}
+                    </li>
+                  );
+                })
               ) : (
-                <li>No options found</li>
+                <li className="empty_option">No options found</li>
               )}
             </ul>
           </div>

@@ -24,7 +24,16 @@ const initialState = {
 const categorySlice = createSlice({
   name: "categories",
   initialState,
-  reducers: {},
+  reducers: {
+    setCategories: (state, action) => {
+      state.items = action.payload;
+      state.mostPopular = action.payload.filter(
+        (cat) => cat.category_type === "Most Popular"
+      );
+      state.isLoading = false;
+      state.lastFetched = Date.now();
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(fetchCategories.pending, (state) => {
@@ -46,5 +55,6 @@ const categorySlice = createSlice({
   },
 });
 
+export const { setCategories } = categorySlice.actions;
 export default categorySlice.reducer;
 

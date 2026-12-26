@@ -4,12 +4,23 @@ import { useDispatch, useSelector } from "react-redux";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { toggleSidebar } from "@/store/slices/uiSlice";
 import UseSidebarNavigation from "../UseSidebarNavigation/UseSidebarNavigation";
+import useAuthRedirect from "../useAuthRedirect/useAuthRedirect";
 
 const MainLayoutComp = ({ children }) => {
   const dispatch = useDispatch();
+  const { isCheckingAuth } = useAuthRedirect();
   const isSidebarCollapsed = useSelector(
     (state) => state.ui.isSidebarCollapsed
   );
+
+  if (isCheckingAuth) {
+    return (
+      <div className="panel_auth_verifying" role="status" aria-live="polite">
+        <div className="auth_verifying_spinner" />
+        <p>Verifying admin session...</p>
+      </div>
+    );
+  }
 
   return (
     <div

@@ -28,6 +28,14 @@ export function getProductPath(product) {
 /**
  * Build a clean category URL: /category/<slug>
  */
+export function slugifyCategoryName(name = "") {
+  return String(name)
+    .toLowerCase()
+    .replace(/&/g, " ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 export function getCategoryPath(slug = "") {
   const cleaned = String(slug || "").trim();
   if (!cleaned) return "/products";

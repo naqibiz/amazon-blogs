@@ -7,7 +7,7 @@ import ResetPassword from "../ResetPassword/ResetPassword";
 import useAuthRedirect from "../useAuthRedirect/useAuthRedirect";
 
 const Authentication = () => {
-  useAuthRedirect();
+  const { isCheckingAuth } = useAuthRedirect();
 
   const [authType, setAuthType] = useState("login");
   const [oobCode, setOobCode] = useState("");
@@ -44,43 +44,53 @@ const Authentication = () => {
         </div>
 
         <div className="auth_card">
-          {showTabs && (
-            <div className="auth_segmented_tabs" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={authType === "login"}
-                className={`auth_tab_btn ${authType === "login" ? "active" : ""}`}
-                onClick={() => setAuthType("login")}
-              >
-                Sign In
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={authType === "signup"}
-                className={`auth_tab_btn ${authType === "signup" ? "active" : ""}`}
-                onClick={() => setAuthType("signup")}
-              >
-                Create Account
-              </button>
+          {isCheckingAuth ? (
+            <div className="auth_verifying_state" role="status" aria-live="polite">
+              <div className="auth_verifying_spinner" />
+              <h3>Verifying session...</h3>
+              <p>Checking your admin authentication status.</p>
             </div>
-          )}
+          ) : (
+            <>
+              {showTabs && (
+                <div className="auth_segmented_tabs" role="tablist">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={authType === "login"}
+                    className={`auth_tab_btn ${authType === "login" ? "active" : ""}`}
+                    onClick={() => setAuthType("login")}
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={authType === "signup"}
+                    className={`auth_tab_btn ${authType === "signup" ? "active" : ""}`}
+                    onClick={() => setAuthType("signup")}
+                  >
+                    Create Account
+                  </button>
+                </div>
+              )}
 
-          {authType === "login" && (
-            <AdminAuth onForgotPassword={() => setAuthType("forgot")} />
-          )}
-          {authType === "signup" && <AddUser setAuthType={setAuthType} />}
-          {authType === "forgot" && (
-            <ForgotPassword onBackToLogin={goToLogin} />
-          )}
-          {authType === "reset" && (
-            <ResetPassword
-              oobCode={oobCode}
-              onSuccess={goToLogin}
-              onRequestNewLink={() => setAuthType("forgot")}
-              onBackToLogin={goToLogin}
-            />
+              {authType === "login" && (
+                <AdminAuth onForgotPassword={() => setAuthType("forgot")} />
+              )}
+              {authType === "signup" && <AddUser setAuthType={setAuthType} />}
+              {authType === "forgot" && (
+                <ForgotPassword onBackToLogin={goToLogin} />
+              )}
+              {authType === "reset" && (
+                <ResetPassword
+                  oobCode={oobCode}
+                  onSuccess={goToLogin}
+                  onRequestNewLink={() => setAuthType("forgot")}
+                  onBackToLogin={goToLogin}
+                />
+              )}
+            </>
           )}
         </div>
       </div>

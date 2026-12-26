@@ -40,6 +40,11 @@ const productSlice = createSlice({
       state.searchTerm = "";
       state.selectedCategory = "";
     },
+    setProducts: (state, action) => {
+      state.items = action.payload;
+      state.isLoading = false;
+      state.lastFetched = Date.now();
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -64,6 +69,7 @@ export const {
   setSearchTerm,
   setSelectedCategory,
   clearProductFilters,
+  setProducts,
 } = productSlice.actions;
 
 export default productSlice.reducer;

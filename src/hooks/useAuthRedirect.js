@@ -13,9 +13,17 @@ const useAuthRedirect = () => {
   const [currentUser, setCurrentUser] = useState(null);
   const isPanelRoute = pathname?.includes("/panel");
   const isAuthRoute = pathname === "/admin-panel-auth";
+  const [isCheckingAuth, setIsCheckingAuth] = useState(
+    Boolean(isPanelRoute || isAuthRoute)
+  );
 
   useEffect(() => {
-    if (!isPanelRoute && !isAuthRoute) return;
+    if (!isPanelRoute && !isAuthRoute) {
+      setIsCheckingAuth(false);
+      return;
+    }
+
+    setIsCheckingAuth(true);
 
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {
@@ -31,21 +39,25 @@ const useAuthRedirect = () => {
           const params = new URLSearchParams(window.location.search);
           if (params.get("mode") !== "resetPassword") {
             router.replace("/panel/dashboard");
+            return;
           }
         }
+        setIsCheckingAuth(false);
       } else {
         setCurrentUser(null);
         dispatch(setUser(null));
         if (isPanelRoute) {
           router.replace("/admin-panel-auth");
+          return;
         }
+        setIsCheckingAuth(false);
       }
     });
 
     return () => unsubscribe();
   }, [isPanelRoute, isAuthRoute, router, dispatch]);
 
-  return { currentUser };
+  return { currentUser, isCheckingAuth };
 };
 
 export default useAuthRedirect;
