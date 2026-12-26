@@ -1,36 +1,85 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
+import { collection, onSnapshot } from "firebase/firestore";
+import { db } from "@/services/firebase/config";
 import {
   getSubscription,
   updateSubscription,
 } from "@/app/database/firebaseConfig";
 import PanelHead from "../PanelHead/PanelHead";
-import PageLoader from "../PageLoader/PageLoader";
 import NotFound from "../NotFound/NotFound";
-import { FiUsers, FiSearch, FiCheckCircle, FiXCircle } from "react-icons/fi";
+import SkeletonLoader from "../SkeletonLoader/SkeletonLoader";
+import { Table } from "react-bootstrap";
+import { FiUsers, FiSearch } from "react-icons/fi";
+import { LuRefreshCw, LuUsers } from "react-icons/lu";
+import AdminPagination from "../AdminPagination/AdminPagination";
 import { toast } from "react-toastify";
 import { toastStyle } from "@/app/_method/utils";
 
 const Subscriptions = () => {
   const [subscriptions, setSubscription] = useState([]);
-  const [loader, setLoader] = useState(false);
+  const [loader, setLoader] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [updatingId, setUpdatingId] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   useEffect(() => {
-    const fetchSubscriptionList = async () => {
-      try {
-        setLoader(true);
-        const items = await getSubscription();
-        setSubscription(items || []);
-      } catch (error) {
-        console.error("Error fetching subscriptions:", error);
-      } finally {
+    const unsubscribe = onSnapshot(
+      collection(db, "subscription"),
+      (snapshot) => {
+        const items = snapshot.docs
+          .map((doc) => {
+            const data = doc.data();
+            return {
+              id: doc.id,
+              ...data,
+              createdAt: data?.createdAt?.toDate
+                ? data.createdAt.toDate().toISOString()
+                : data?.createdAt || null,
+            };
+          })
+          .sort(
+            (a, b) =>
+              new Date(b.createdAt || 0).getTime() -
+              new Date(a.createdAt || 0).getTime()
+          );
+        setSubscription(items);
+        setLoader(false);
+      },
+      (error) => {
+        console.error("Realtime subscription listener error:", error);
         setLoader(false);
       }
-    };
-    fetchSubscriptionList();
+    );
+
+    return () => unsubscribe();
   }, []);
+
+  const handleRefresh = async () => {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+    const minSpin = new Promise((r) => setTimeout(r, 450));
+    try {
+      const [items] = await Promise.all([getSubscription(), minSpin]);
+      setSubscription(
+        (items || []).map((item) => ({
+          ...item,
+          createdAt:
+            item.createdAt instanceof Date
+              ? item.createdAt.toISOString()
+              : item.createdAt,
+        }))
+      );
+      toast.success("Subscribers refreshed", toastStyle);
+    } catch {
+      await minSpin;
+      toast.error("Failed to refresh subscribers", toastStyle);
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
   const handleValidityToggle = async (id) => {
     const selectedItem = subscriptions.find((item) => item.id === id);
@@ -42,16 +91,6 @@ const Subscriptions = () => {
     try {
       setUpdatingId(id);
       await updateSubscription(id, { validity: newValidity });
-
-      setSubscription((prev) =>
-        prev.map((item) =>
-          item.id === id ? { ...item, validity: newValidity } : item
-        )
-      );
-      toast.success(
-        `Subscription marked as ${newValidity}`,
-        toastStyle
-      );
     } catch (error) {
       console.error("Error updating subscription:", error);
       toast.error("Failed to update subscriber status", toastStyle);
@@ -67,6 +106,21 @@ const Subscriptions = () => {
       (s) => s.email && s.email.toLowerCase().includes(term)
     );
   }, [subscriptions, searchTerm]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredSubscriptions.length / pageSize)
+  );
+
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(1);
+  }, [currentPage, totalPages]);
+
+  const startIndex = (currentPage - 1) * pageSize;
+  const currentData = filteredSubscriptions.slice(
+    startIndex,
+    startIndex + pageSize
+  );
 
   const activeCount = subscriptions.filter(
     (s) => s.validity === "Active"
@@ -87,16 +141,31 @@ const Subscriptions = () => {
               Manage emails registered to receive product updates and promotions
             </p>
           </div>
-          <div style={{ display: "flex", gap: "8px" }}>
+          <div className="d-flex align-items-center gap-2">
             <span className="admin_nav_count_badge">
-              {activeCount} Active
+              {loader ? "Loading..." : `${activeCount} Active`}
             </span>
-            <span
-              className="admin_nav_count_badge"
-              style={{ background: "#f1f5f9", color: "#475569", borderColor: "#cbd5e1" }}
+            {!loader && (
+              <span
+                className="admin_nav_count_badge"
+                style={{
+                  background: "#f1f5f9",
+                  color: "#475569",
+                  borderColor: "#cbd5e1",
+                }}
+              >
+                {subscriptions.length} Total
+              </span>
+            )}
+            <button
+              type="button"
+              className={`btn_table_refresh ${isRefreshing ? "spinning" : ""}`}
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              title="Refresh Subscribers"
             >
-              {subscriptions.length} Total
-            </span>
+              <LuRefreshCw size={15} />
+            </button>
           </div>
         </div>
 
@@ -124,78 +193,108 @@ const Subscriptions = () => {
         </div>
 
         {/* Table */}
-        <div className="custom_data_table" style={{ marginTop: "18px" }}>
+        <div
+          className="custom_data_table modern_admin_table"
+          style={{ marginTop: "18px" }}
+        >
           {loader ? (
-            <PageLoader />
-          ) : filteredSubscriptions.length === 0 ? (
-            <div style={{ padding: "40px 20px", textAlign: "center" }}>
-              <NotFound />
-              {searchTerm && (
-                <p style={{ marginTop: "10px", fontSize: "14px", color: "#64748b" }}>
-                  No subscriber found matching &ldquo;{searchTerm}&rdquo;
-                </p>
-              )}
+            <div className="admin_table_skeleton">
+              {[1, 2, 3, 4].map((sk) => (
+                <SkeletonLoader
+                  key={`sub-sk-${sk}`}
+                  height={56}
+                  borderRadius={10}
+                />
+              ))}
             </div>
+          ) : filteredSubscriptions.length === 0 ? (
+            <NotFound
+              icon={LuUsers}
+              title={
+                searchTerm
+                  ? "No Matching Subscribers"
+                  : "No Newsletter Subscribers Yet"
+              }
+              description={
+                searchTerm
+                  ? `No subscriber found matching "${searchTerm}".`
+                  : "Visitors who subscribe to your newsletter will appear here in real time."
+              }
+            />
           ) : (
-            <table className="table table-hover" style={{ verticalAlign: "middle" }}>
-              <thead className="data_table_head">
-                <tr>
-                  <th>Subscriber Email</th>
-                  <th style={{ width: "160px" }}>Status</th>
-                  <th style={{ width: "160px" }}>Subscribed Date</th>
-                  <th style={{ width: "150px", textAlign: "center" }}>Toggle Status</th>
-                </tr>
-              </thead>
-              <tbody className="data_table_body">
-                {filteredSubscriptions.map((item) => {
-                  const isActive = item.validity === "Active";
-                  const isBusy = updatingId === item.id;
-                  return (
-                    <tr key={item.id}>
-                      <td style={{ fontWeight: "600", color: "#0f172a" }}>
-                        <a
-                          href={`mailto:${item.email}`}
-                          style={{ color: "#0f172a", textDecoration: "none" }}
-                        >
-                          {item.email}
-                        </a>
-                      </td>
-                      <td>
-                        <span
-                          className={`admin_status_pill ${
-                            isActive ? "active" : "inactive"
-                          }`}
-                        >
-                          <span className="admin_status_dot" />
-                          {isActive ? "Active" : "Inactive"}
-                        </span>
-                      </td>
-                      <td style={{ fontSize: "13px", color: "#64748b" }}>
-                        {item.createdAt
-                          ? new Date(item.createdAt).toLocaleDateString()
-                          : "N/A"}
-                      </td>
-                      <td style={{ textAlign: "center" }}>
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => handleValidityToggle(item.id)}
-                          className={`admin_toggle_btn ${
-                            isActive ? "btn_deactivate" : "btn_activate"
-                          }`}
-                        >
-                          {isBusy
-                            ? "Updating..."
-                            : isActive
-                            ? "Deactivate"
-                            : "Activate"}
-                        </button>
-                      </td>
+            <>
+              <div className="table-responsive">
+                <Table hover>
+                  <thead className="data_table_head">
+                    <tr>
+                      <th>Subscriber Email</th>
+                      <th style={{ width: "160px" }}>Status</th>
+                      <th style={{ width: "160px" }}>Subscribed Date</th>
+                      <th style={{ width: "150px", textAlign: "center" }}>
+                        Toggle Status
+                      </th>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                  </thead>
+                  <tbody className="data_table_body">
+                    {currentData.map((item) => {
+                      const isActive = item.validity === "Active";
+                      const isBusy = updatingId === item.id;
+                      return (
+                        <tr key={item.id}>
+                          <td style={{ fontWeight: "600", color: "#0f172a" }}>
+                            <a
+                              href={`mailto:${item.email}`}
+                              style={{ color: "#0f172a", textDecoration: "none" }}
+                            >
+                              {item.email}
+                            </a>
+                          </td>
+                          <td>
+                            <span
+                              className={`admin_status_pill ${
+                                isActive ? "active" : "inactive"
+                              }`}
+                            >
+                              <span className="admin_status_dot" />
+                              {isActive ? "Active" : "Inactive"}
+                            </span>
+                          </td>
+                          <td style={{ fontSize: "13px", color: "#64748b" }}>
+                            {item.createdAt
+                              ? new Date(item.createdAt).toLocaleDateString()
+                              : "N/A"}
+                          </td>
+                          <td style={{ textAlign: "center" }}>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleValidityToggle(item.id)}
+                              className={`admin_toggle_btn ${
+                                isActive ? "btn_deactivate" : "btn_activate"
+                              }`}
+                            >
+                              {isBusy
+                                ? "Updating..."
+                                : isActive
+                                ? "Deactivate"
+                                : "Activate"}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </Table>
+              </div>
+
+              <AdminPagination
+                totalItems={filteredSubscriptions.length}
+                currentPage={currentPage}
+                rowsPerPage={pageSize}
+                onPageChange={setCurrentPage}
+                onRowsPerPageChange={setPageSize}
+              />
+            </>
           )}
         </div>
       </div>

@@ -1,13 +1,18 @@
 import React from "react";
-import { FaClipboardList } from "react-icons/fa6";
+import { LuInbox } from "react-icons/lu";
 
-const NotFound = () => {
+const NotFound = ({
+  title = "No Records Found",
+  description = "There are no items to display right now.",
+  icon: Icon = LuInbox,
+}) => {
   return (
-    <div className="record_not_found">
-      <div className="record_not_found_content">
-        <FaClipboardList size={60} />
-        <p>Record Not Found</p>
+    <div className="admin_empty_state">
+      <div className="admin_empty_icon">
+        <Icon size={28} />
       </div>
+      <h4 className="admin_empty_title">{title}</h4>
+      {description && <p className="admin_empty_desc">{description}</p>}
     </div>
   );
 };

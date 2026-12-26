@@ -3,7 +3,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { Col, Form, Row } from "react-bootstrap";
 import PanelHead from "../../PanelHead/PanelHead";
 import InputFormControl from "../../InputFormControl/InputFormControl";
-import Button from "../../Button/Button";
 import {
   addCategoryCollection,
   getCategoryCollections,
@@ -12,17 +11,21 @@ import {
 import { useRouter } from "next/navigation";
 import { FaTrashCan } from "react-icons/fa6";
 import { MdOutlineCloudUpload } from "react-icons/md";
-import { FiLayers, FiImage, FiArrowLeft, FiCheck } from "react-icons/fi";
+import { FiLayers, FiImage } from "react-icons/fi";
 import Dropdown from "../../Dropdown/Dropdown";
 import { categoryType, toastStyle } from "@/app/_method/utils";
+import { slugifyCategoryName } from "@/utils/productUrl";
 import { toast } from "react-toastify";
-import { useAppDispatch } from "@/src/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/src/store/hooks";
 import { fetchCategories } from "@/src/store/slices/categorySlice";
 import { invalidateDashboardCache } from "@/src/store/slices/dashboardSlice";
 import Link from "next/link";
 
 const AddNewCategory = ({ data }) => {
   const dispatch = useAppDispatch();
+  const reduxCategories = useAppSelector(
+    (state) => state.categories?.items || []
+  );
   const [form, setForm] = useState({
     category_name: "",
     category_type: "",
@@ -32,41 +35,47 @@ const AddNewCategory = ({ data }) => {
   const [loading, setLoading] = useState(false);
   const [loadingUpdate, setLoadingUpdate] = useState(false);
   const [categorySlug, setCategorySlug] = useState("");
-  const [categoryItems, setCategoryItems] = useState([]);
   const [updateStatus, setUpdateStatus] = useState(false);
   const [uploadedImages, setUploadedImages] = useState([]);
   const [uploadedFiles, setUploadedFiles] = useState([]);
   const [removedImagesPaths, setRemovedImagesPaths] = useState([]);
 
   useEffect(() => {
-    setCategorySlug(
-      form.category_name.trim().replace(/\s+/g, "-").toLowerCase()
-    );
+    setCategorySlug(slugifyCategoryName(form.category_name));
   }, [form.category_name]);
 
   useEffect(() => {
     if (!data?.id) return;
 
+    const applyCategory = (items) => {
+      const currentCategory = items.find((item) => item?.id === data?.id);
+      if (currentCategory) {
+        setForm({
+          category_name: currentCategory.category_name,
+          category_type: currentCategory.category_type,
+        });
+        setUploadedFiles(currentCategory.imageUrls || []);
+        setUploadedImages(currentCategory.imageUrls || []);
+        setUpdateStatus(true);
+        return true;
+      }
+      return false;
+    };
+
+    if (reduxCategories.length > 0 && applyCategory(reduxCategories)) {
+      return;
+    }
+
     const fetchCategoriesData = async () => {
       try {
         const items = await getCategoryCollections();
-        setCategoryItems(items);
-        const currentCategory = items.find((item) => item?.id === data?.id);
-        if (currentCategory) {
-          setForm({
-            category_name: currentCategory.category_name,
-            category_type: currentCategory.category_type,
-          });
-          setUploadedFiles(currentCategory.imageUrls || []);
-          setUploadedImages(currentCategory.imageUrls || []);
-          setUpdateStatus(true);
-        }
+        applyCategory(items);
       } catch (error) {
         console.error("Error fetching categories:", error);
       }
     };
     fetchCategoriesData();
-  }, [data?.id]);
+  }, [data?.id, reduxCategories]);
 
   const handleFormChange = (e) => {
     const { name, value } = e.target;
@@ -236,22 +245,34 @@ const AddNewCategory = ({ data }) => {
                     readOnly
                   />
                   {categorySlug && (
-                    <div style={{ marginTop: "6px", fontSize: "12px", color: "#64748b" }}>
-                      Live URL: <code style={{ color: "#d97706", background: "#fef3c7", padding: "2px 6px", borderRadius: "4px" }}>/product-category?category={categorySlug}</code>
+                    <div style={{ marginTop: "8px", fontSize: "12.5px", color: "#64748b" }}>
+                      Live URL:{" "}
+                      <code
+                        style={{
+                          color: "#d97706",
+                          background: "#fef3c7",
+                          padding: "3px 8px",
+                          borderRadius: "6px",
+                        }}
+                      >
+                        /category/{categorySlug}
+                      </code>
                     </div>
                   )}
                 </div>
 
                 <div className="admin_form_actions_row">
-                  <Button
-                    btnTitle={
-                      updateStatus
-                        ? "Save Changes"
-                        : "Create Category"
-                    }
+                  <button
                     type="submit"
-                    isLoading={loadingUpdate || loading}
-                  />
+                    className="nav_submit_btn"
+                    disabled={loadingUpdate || loading}
+                  >
+                    {loadingUpdate || loading
+                      ? "Saving..."
+                      : updateStatus
+                      ? "Save Changes"
+                      : "Create Category"}
+                  </button>
                   <Link href="/panel/categories" className="admin_cancel_btn">
                     Cancel
                   </Link>

@@ -6896,3 +6896,364 @@ textarea {
   color: #d97706;
   transform: translateX(2px);
 }
+
+/* ============================================================
+   Modern Admin DataTable, Pagination, Badges & Empty State
+   ============================================================ */
+.admin_nav_count_badge {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(243, 151, 27, 0.12);
+  color: #b45309;
+  border: 1px solid rgba(243, 151, 27, 0.3);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+.admin_table_skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.modern_admin_table .table {
+  margin-bottom: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.modern_admin_table .data_table_head th {
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  padding: 13px 16px !important;
+  border: none !important;
+  white-space: nowrap;
+}
+.modern_admin_table .data_table_body td {
+  padding: 12px 16px !important;
+  vertical-align: middle !important;
+  border-top: 1px solid #f1f5f9 !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  font-size: 13.5px;
+  color: #334155;
+  background: #ffffff !important;
+}
+.modern_admin_table .data_table_body tr:hover td {
+  background: #f8fafc !important;
+}
+.table_thumb_box {
+  width: 56px;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.table_thumb_box .feature_image_url {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 3px;
+}
+.table_thumb_empty {
+  color: #94a3b8;
+  font-size: 12px;
+}
+.admin_slug_code {
+  font-size: 12px;
+  color: #475569;
+  background: #f1f5f9;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.admin_cat_type_pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 9999px;
+}
+.admin_cat_type_pill.popular {
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+.admin_cat_type_pill.amazon {
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #dbeafe;
+}
+.admin_cat_type_pill.normal {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+.modern_admin_table .data_table_crud_action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.modern_admin_table .action_btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.modern_admin_table .action_btn.edit {
+  background: rgba(59, 130, 246, 0.1);
+  color: #3b82f6;
+}
+.modern_admin_table .action_btn.edit:hover {
+  background: #3b82f6;
+  color: #ffffff;
+}
+.modern_admin_table .action_btn.delete {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+}
+.modern_admin_table .action_btn.delete:hover {
+  background: #ef4444;
+  color: #ffffff;
+}
+.modern_admin_table .sync_action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(243, 151, 27, 0.35);
+  background: rgba(243, 151, 27, 0.12);
+  color: #b45309;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.spin_icon {
+  animation: authVerifySpin 0.7s linear infinite;
+}
+.modern_table_pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 4px 2px;
+  margin-top: 8px;
+}
+.modern_table_pagination .table_pagination_count p {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+.modern_table_pagination .table_pagination_count strong {
+  color: #0f172a;
+}
+.modern_table_pagination .pagination_move_button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.modern_table_pagination .pagination_btn,
+.modern_table_pagination .pagination_page_num {
+  min-width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.modern_table_pagination .pagination_btn:hover:not(.disabled),
+.modern_table_pagination .pagination_page_num:hover:not(.active) {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+.modern_table_pagination .pagination_page_num.active {
+  background: #f3971b;
+  border-color: #f3971b;
+  color: #ffffff;
+}
+.modern_table_pagination .pagination_btn.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Modern Empty State Across All Panel Pages */
+.admin_empty_state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 52px 24px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 14px;
+  background: #f8fafc;
+}
+.admin_empty_icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+.admin_empty_title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.admin_empty_desc {
+  margin: 0;
+  font-size: 13.5px;
+  color: #64748b;
+  max-width: 400px;
+  line-height: 1.5;
+}
+
+/* ============================================================
+   Clean Admin Pagination Bar (Independent of legacy styles)
+   ============================================================ */
+.admin_pagination_bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 4px 2px;
+  border-top: 1px solid #f1f5f9;
+}
+.admin_pagination_left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.admin_pagination_summary {
+  font-size: 13px;
+  color: #64748b;
+}
+.admin_pagination_summary strong {
+  color: #0f172a;
+  font-weight: 600;
+}
+.admin_page_size_wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: #64748b;
+  margin: 0;
+}
+.admin_page_size_select {
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin_page_size_select:focus {
+  outline: none;
+  border-color: #f3971b;
+}
+.admin_pagination_controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.admin_page_numbers {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.admin_page_nav_btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.admin_page_nav_btn:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+.admin_page_nav_btn:disabled {
+  background: #f8fafc;
+  color: #94a3b8;
+  border-color: #e2e8f0;
+  cursor: not-allowed;
+}
+.admin_page_num_btn {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.admin_page_num_btn:hover:not(.active) {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+.admin_page_num_btn.active {
+  background: #f3971b;
+  border-color: #f3971b;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(243, 151, 27, 0.25);
+}
+.admin_page_ellipsis {
+  padding: 0 4px;
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 600;
+}

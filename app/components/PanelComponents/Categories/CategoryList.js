@@ -2,28 +2,29 @@
 import React, { useEffect, useState, useMemo } from "react";
 import PanelHead from "../../PanelHead/PanelHead";
 import DataTable from "../../DataTable/DataTable";
-import {
-  deleteCategoryCollections,
-  getCategoryCollections,
-} from "@/app/database/firebaseConfig";
-import PageLoader from "../../PageLoader/PageLoader";
+import { deleteCategoryCollections } from "@/app/database/firebaseConfig";
 import { Modal } from "react-bootstrap";
-import Button from "../../Button/Button";
 import NotFound from "../../NotFound/NotFound";
 import { useRouter } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/src/store/hooks";
 import { fetchCategories } from "@/src/store/slices/categorySlice";
 import { invalidateDashboardCache } from "@/src/store/slices/dashboardSlice";
-import { FiSearch, FiLayers, FiTag, FiPlus } from "react-icons/fi";
+import { FiSearch, FiPlus } from "react-icons/fi";
+import { LuAlertTriangle, LuLayers, LuRefreshCw } from "react-icons/lu";
+import SkeletonLoader from "../../SkeletonLoader/SkeletonLoader";
 import { toast } from "react-toastify";
 import { toastStyle } from "@/app/_method/utils";
 import Link from "next/link";
 
 const CategoryList = () => {
   const dispatch = useAppDispatch();
-  const reduxCategories = useAppSelector((state) => state.categories?.items || []);
-  const [categoryItems, setCategoryItems] = useState([]);
-  const [loader, setLoader] = useState(false);
+  const {
+    items: categoryItems,
+    isLoading,
+    lastFetched,
+  } = useAppSelector((state) => state.categories);
+
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [loaderDelete, setLoaderDelete] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const [dataId, setDataId] = useState("");
@@ -32,30 +33,29 @@ const CategoryList = () => {
   const [typeFilter, setTypeFilter] = useState("ALL");
   const router = useRouter();
 
-  // Load from Redux or fetch from Firebase
   useEffect(() => {
-    if (reduxCategories.length > 0) {
-      setCategoryItems(reduxCategories);
-    } else {
-      loadCategories();
-    }
-  }, [reduxCategories]);
-
-  const loadCategories = async () => {
-    try {
-      setLoader(true);
-      const items = await getCategoryCollections();
-      setCategoryItems(items);
+    if (!lastFetched && categoryItems.length === 0) {
       dispatch(fetchCategories());
-    } catch (error) {
-      console.error("Error fetching category items:", error);
-      toast.error("Failed to load categories", toastStyle);
+    }
+  }, [dispatch, lastFetched, categoryItems.length]);
+
+  const handleRefresh = async () => {
+    if (isRefreshing || isLoading) return;
+    setIsRefreshing(true);
+    const minSpin = new Promise((r) => setTimeout(r, 450));
+    try {
+      await Promise.all([dispatch(fetchCategories()).unwrap(), minSpin]);
+      toast.success("Categories refreshed", toastStyle);
+    } catch {
+      await minSpin;
+      toast.error("Failed to refresh categories", toastStyle);
     } finally {
-      setLoader(false);
+      setIsRefreshing(false);
     }
   };
 
   const handleDeleteClose = () => {
+    if (loaderDelete) return;
     setShowDelete(false);
     setDataId("");
     setCategoryName("");
@@ -76,19 +76,18 @@ const CategoryList = () => {
     try {
       setLoaderDelete(true);
       await deleteCategoryCollections(dataId);
-      setCategoryItems((prev) => prev.filter((item) => item.id !== dataId));
-      dispatch(fetchCategories());
       dispatch(invalidateDashboardCache());
     } catch (error) {
       console.error("Error deleting category:", error);
       toast.error("Failed to delete category", toastStyle);
     } finally {
       setLoaderDelete(false);
-      handleDeleteClose();
+      setShowDelete(false);
+      setDataId("");
+      setCategoryName("");
     }
   };
 
-  // Filtered categories
   const filteredCategories = useMemo(() => {
     return categoryItems.filter((item) => {
       const matchesSearch =
@@ -100,20 +99,21 @@ const CategoryList = () => {
 
       const matchesType =
         typeFilter === "ALL" ||
-        (typeFilter === "POPULAR" && item.category_type === "Most Popular") ||
-        (typeFilter === "STANDARD" && item.category_type !== "Most Popular");
+        (typeFilter === "POPULAR" && item.category_type === "Most Popular");
 
       return matchesSearch && matchesType;
     });
   }, [categoryItems, searchTerm, typeFilter]);
 
   const columns = [
-    { key: "imageUrls", label: "Category Image" },
+    { key: "imageUrls", label: "Image" },
     { key: "category_name", label: "Category Name" },
     { key: "category_slug", label: "Category Slug" },
     { key: "category_type", label: "Category Type" },
-    { key: "action", label: "Action", width: "150px" },
+    { key: "action", label: "Action", width: "130px" },
   ];
+
+  const showSkeleton = (isLoading || !lastFetched) && categoryItems.length === 0;
 
   return (
     <>
@@ -121,41 +121,46 @@ const CategoryList = () => {
         show={showDelete}
         onHide={handleDeleteClose}
         backdrop="static"
-        keyboard={false}
+        keyboard={!loaderDelete}
         centered
+        dialogClassName="admin_confirm_modal"
       >
-        <Modal.Header closeButton>
-          <Modal.Title style={{ fontSize: "17px", fontWeight: "700", color: "#0f172a" }}>
-            Delete Category
-          </Modal.Title>
-        </Modal.Header>
-        <Modal.Body style={{ fontSize: "14px", color: "#475569", lineHeight: "1.6" }}>
-          Are you sure you want to delete category{" "}
-          <strong style={{ color: "#0f172a" }}>&ldquo;{categoryName}&rdquo;</strong>?
-          This action cannot be undone and will affect associated products.
-        </Modal.Body>
-        <Modal.Footer style={{ borderTop: "1px solid #f1f5f9" }}>
-          <div className="modal_footer_buttons">
-            <Button btnTitle="Cancel" onClick={handleDeleteClose} />
-            <Button
-              btnTitle="Yes, Delete"
-              className="delete_button"
-              onClick={confirmDelete}
-              isLoading={loaderDelete}
-            />
+        <Modal.Body className="confirm_modal_body">
+          <div className="confirm_modal_icon">
+            <LuAlertTriangle size={24} />
           </div>
-        </Modal.Footer>
+          <h4 className="confirm_modal_title">Delete Category</h4>
+          <p className="confirm_modal_text">
+            Are you sure you want to delete{" "}
+            <strong>&ldquo;{categoryName}&rdquo;</strong>? This action cannot be
+            undone and may affect associated products.
+          </p>
+          <div className="confirm_modal_actions">
+            <button
+              type="button"
+              className="btn_modal_cancel"
+              onClick={handleDeleteClose}
+              disabled={loaderDelete}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="btn_modal_delete"
+              onClick={confirmDelete}
+              disabled={loaderDelete}
+            >
+              {loaderDelete ? "Deleting..." : "Delete"}
+            </button>
+          </div>
+        </Modal.Body>
       </Modal>
 
       <div>
-        <PanelHead
-          tittle="Categories"
-          btnLinkTitle="Add New Category"
-          btnLink="/panel/categories/add-new-category"
-        />
+        <PanelHead tittle="Categories" />
 
         <div className="admin_form_card" style={{ marginTop: "18px" }}>
-          {/* Top Filter & Count Bar */}
+          {/* Top Filter & Action Toolbar */}
           <div className="admin_filter_toolbar">
             <div className="admin_filter_search">
               <FiSearch className="admin_filter_search_icon" />
@@ -182,18 +187,40 @@ const CategoryList = () => {
                 <button
                   type="button"
                   onClick={() => setTypeFilter("ALL")}
-                  className={`admin_filter_tab ${typeFilter === "ALL" ? "active" : ""}`}
+                  className={`admin_filter_tab ${
+                    typeFilter === "ALL" ? "active" : ""
+                  }`}
                 >
-                  All ({categoryItems.length})
+                  {showSkeleton ? "All (...)" : `All (${categoryItems.length})`}
                 </button>
                 <button
                   type="button"
                   onClick={() => setTypeFilter("POPULAR")}
-                  className={`admin_filter_tab ${typeFilter === "POPULAR" ? "active" : ""}`}
+                  className={`admin_filter_tab ${
+                    typeFilter === "POPULAR" ? "active" : ""
+                  }`}
                 >
-                  Most Popular ({categoryItems.filter((c) => c.category_type === "Most Popular").length})
+                  Most Popular (
+                  {showSkeleton
+                    ? "..."
+                    : categoryItems.filter(
+                        (c) => c.category_type === "Most Popular"
+                      ).length}
+                  )
                 </button>
               </div>
+
+              <button
+                type="button"
+                className={`btn_table_refresh ${
+                  isLoading || isRefreshing ? "spinning" : ""
+                }`}
+                onClick={handleRefresh}
+                disabled={isLoading || isRefreshing}
+                title="Refresh Categories"
+              >
+                <LuRefreshCw size={15} />
+              </button>
 
               <Link
                 href="/panel/categories/add-new-category"
@@ -205,18 +232,28 @@ const CategoryList = () => {
           </div>
 
           {/* Table Container */}
-          <div className="data_table category_data_table" style={{ marginTop: "15px" }}>
-            {loader ? (
-              <PageLoader />
-            ) : filteredCategories.length === 0 ? (
-              <div style={{ padding: "40px 20px", textAlign: "center" }}>
-                <NotFound />
-                {searchTerm && (
-                  <p style={{ marginTop: "10px", fontSize: "14px", color: "#64748b" }}>
-                    No categories found matching &ldquo;{searchTerm}&rdquo;
-                  </p>
-                )}
+          <div
+            className="data_table category_data_table"
+            style={{ marginTop: "18px" }}
+          >
+            {showSkeleton ? (
+              <div className="admin_table_skeleton">
+                {[1, 2, 3, 4, 5].map((sk) => (
+                  <SkeletonLoader key={`cat-sk-${sk}`} height={58} borderRadius={10} />
+                ))}
               </div>
+            ) : filteredCategories.length === 0 ? (
+              <NotFound
+                icon={LuLayers}
+                title={
+                  searchTerm ? "No Matching Categories" : "No Categories Yet"
+                }
+                description={
+                  searchTerm
+                    ? `No categories found matching "${searchTerm}".`
+                    : "Create your first category to organize storefront products."
+                }
+              />
             ) : (
               <DataTable
                 data={filteredCategories}
